@@ -118,7 +118,9 @@ class TrainingSettings:
     use_8bit_adam: bool = True
     with_prior_preservation: bool = True
     prior_loss_weight: float = 1.0
-    num_class_images: int = 100  # roadmap 100-200; 100 x ~28 s = ~47 min on a T4
+    # Roadmap: 100-200. Cut to 50 at 20 steps (~19 s each, ~16 min per class) for time limits.
+    num_class_images: int = 50
+    class_image_steps: int = 20
     train_text_encoder: bool = False
     seed: int = DEFAULT_SEED
     identifier_token: str = "sks"  # rare token that comes to mean "this product"

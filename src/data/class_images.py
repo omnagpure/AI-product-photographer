@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from src.config import GenerationSettings
+from src.config import GenerationSettings, TrainingSettings
 
 
 def class_prompt(class_noun: str) -> str:
@@ -36,7 +36,9 @@ def generate_class_images(
     from src.generate.pipeline import generate as default_generate
 
     generate_fn = generate_fn or default_generate
-    settings = settings or GenerationSettings()
+    settings = settings or GenerationSettings(
+        num_inference_steps=TrainingSettings().class_image_steps
+    )
     folder = Path(out_dir) / class_noun
     folder.mkdir(parents=True, exist_ok=True)
     prompt = class_prompt(class_noun)
@@ -71,7 +73,7 @@ def main(argv: list[str] | None = None) -> None:
     import argparse
     import json
 
-    from src.config import CLASS_IMAGES_DIR, REPORTS_DIR, TrainingSettings, load_products
+    from src.config import CLASS_IMAGES_DIR, REPORTS_DIR, load_products
     from src.generate.pipeline import load_sdxl_pipeline
 
     ap = argparse.ArgumentParser()
