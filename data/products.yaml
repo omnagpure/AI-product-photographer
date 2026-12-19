@@ -1,10 +1,54 @@
 # One entry per product. The folder name under data/products/ must match the key.
-# class_noun: the generic word used with the identifier ("a photo of sks <class_noun>")
-#             and for prior-preservation class images ("a photo of a <class_noun>").
+# class_noun:  generic word used with the identifier ("a photo of sks <class_noun>") and for
+#              prior-preservation class images ("a photo of a <class_noun>").
 # description: plain-text description, used for the Phase 2 baseline (no fine-tuning).
-# EDIT THIS to match the products you actually photograph.
+# source:      where raw photos come from. "abo" = Amazon Berkeley Objects 360-degree spin
+#              (CC BY 4.0), downloaded by `python -m src.data.abo --product <name>`.
+# arc_deg:     only use views within this azimuth range (0 = front). Wall clocks are flat,
+#              so side and back views carry no product information.
+# caption_scene: fixed scene words for every caption, when the setting is known and the same
+#              for all photos (hand-fix of auto-captions; BLIP raw captions are still saved).
+# crop_mode:   "pad" = pad to a square with the background colour (studio shots of tall or
+#              wide products); "center" = centre crop (phone photos).
 products:
-  bottle:
-    class_noun: bottle
-    description: a stainless steel water bottle
+  vase:
+    class_noun: vase
+    description: a teal and white drip-glaze ceramic flower vase
     difficulty: simple shape, plain colour
+    source: abo
+    abo_spin_id: daebaae5
+    abo_item: "Stone & Beam Modern Ceramic Home Decor Flower Vase - 7 Inch, Teal White"
+    num_views: 20
+    crop_mode: pad
+    caption_scene: on a white background
+  clock:
+    class_noun: clock
+    description: a round dark wood wall clock with gold numerals and the text "De PARIS 1965"
+    difficulty: text and numbers on the product
+    source: abo
+    abo_spin_id: "85019426"
+    abo_item: "Stone & Beam Round Battery Operated Vintage Decorative Wall Clock"
+    num_views: 20
+    arc_deg: [-60, 60]
+    crop_mode: pad
+    caption_scene: on a white background
+  terrarium:
+    class_noun: terrarium
+    description: a geometric glass terrarium with a gold metal frame
+    difficulty: transparent and reflective
+    source: abo
+    abo_spin_id: 56d3fd69
+    abo_item: "Rivet Modern Glass Diamond Candle Holder Lantern Terrarium Decor - 6.8 Inch"
+    num_views: 20
+    crop_mode: pad
+    caption_scene: on a white background
+  pillow:
+    class_noun: pillow
+    description: a square yellow and white striped throw pillow
+    difficulty: soft fabric texture and pattern
+    source: abo
+    abo_spin_id: edf04f8e
+    abo_item: "Stone & Beam Rustic Stripe Throw Pillow - 17 x 17 Inch, Sunshine"
+    num_views: 20
+    crop_mode: pad
+    caption_scene: on a white background

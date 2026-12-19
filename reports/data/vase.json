@@ -1,0 +1,172 @@
+{
+  "product": "vase",
+  "class_noun": "vase",
+  "identifier": "sks vase",
+  "timestamp_utc": "2026-12-19T11:48:03+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 3,
+    "seed": 42,
+    "min_train_images": 12,
+    "crop_mode": "pad"
+  },
+  "preprocess": {
+    "raw_count": 20,
+    "blurry": {},
+    "blur_cutoff": 17.2,
+    "duplicates": [],
+    "train": [
+      "vase_az015.png",
+      "vase_az035.png",
+      "vase_az070.png",
+      "vase_az090.png",
+      "vase_az105.png",
+      "vase_az125.png",
+      "vase_az160.png",
+      "vase_az180.png",
+      "vase_az195.png",
+      "vase_az215.png",
+      "vase_az230.png",
+      "vase_az250.png",
+      "vase_az270.png",
+      "vase_az285.png",
+      "vase_az305.png",
+      "vase_az320.png",
+      "vase_az340.png"
+    ],
+    "holdout": [
+      "vase_az000.png",
+      "vase_az050.png",
+      "vase_az140.png"
+    ],
+    "sharpness": {
+      "vase_az000.jpg": 37.3,
+      "vase_az015.jpg": 44.5,
+      "vase_az035.jpg": 33.9,
+      "vase_az050.jpg": 32.4,
+      "vase_az070.jpg": 33.1,
+      "vase_az090.jpg": 33.0,
+      "vase_az105.jpg": 33.7,
+      "vase_az125.jpg": 31.4,
+      "vase_az140.jpg": 31.3,
+      "vase_az160.jpg": 35.1,
+      "vase_az180.jpg": 36.2,
+      "vase_az195.jpg": 36.6,
+      "vase_az215.jpg": 38.5,
+      "vase_az230.jpg": 33.9,
+      "vase_az250.jpg": 31.9,
+      "vase_az270.jpg": 33.7,
+      "vase_az285.jpg": 37.6,
+      "vase_az305.jpg": 36.4,
+      "vase_az320.jpg": 35.8,
+      "vase_az340.jpg": 36.8
+    }
+  },
+  "cutout_mask_coverage": {
+    "vase_az015.png": 0.475,
+    "vase_az035.png": 0.475,
+    "vase_az070.png": 0.473,
+    "vase_az090.png": 0.471,
+    "vase_az105.png": 0.471,
+    "vase_az125.png": 0.471,
+    "vase_az160.png": 0.471,
+    "vase_az180.png": 0.47,
+    "vase_az195.png": 0.471,
+    "vase_az215.png": 0.471,
+    "vase_az230.png": 0.472,
+    "vase_az250.png": 0.474,
+    "vase_az270.png": 0.475,
+    "vase_az285.png": 0.475,
+    "vase_az305.png": 0.476,
+    "vase_az320.png": 0.476,
+    "vase_az340.png": 0.476,
+    "vase_az000.png": 0.475,
+    "vase_az050.png": 0.474,
+    "vase_az140.png": 0.473
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "vase_az015.png": {
+      "raw": "a green vase with white and brown drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az035.png": {
+      "raw": "a vase with blue and white paint on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az070.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az090.png": {
+      "raw": "a white vase with blue and green drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az105.png": {
+      "raw": "a blue and white vase with drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az125.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az160.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az180.png": {
+      "raw": "a white vase with blue and green drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az195.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az215.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az230.png": {
+      "raw": "a white vase with blue and green drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az250.png": {
+      "raw": "a blue and white vase with drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az270.png": {
+      "raw": "a blue and white vase with drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az285.png": {
+      "raw": "a blue and white vase with drips of paint on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az305.png": {
+      "raw": "a white vase with blue and green drips on it",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az320.png": {
+      "raw": "a white vase with a green drip drip drip drip drip drip drip drip drip drip drip drip drip drip drip",
+      "caption": "a photo of sks vase on a white background"
+    },
+    "vase_az340.png": {
+      "raw": "a white vase with blue and green drips on it",
+      "caption": "a photo of sks vase on a white background"
+    }
+  },
+  "caption_scene_override": "on a white background",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 17,
+    "holdout_images": 3,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

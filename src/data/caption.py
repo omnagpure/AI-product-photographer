@@ -50,19 +50,35 @@ def extract_scene(raw_caption: str) -> str:
     # Longest prepositions first so "in front of" wins over "in".
     preps = sorted(SCENE_PREPOSITIONS, key=len, reverse=True)
     pattern = r"\b(" + "|".join(re.escape(p) for p in preps) + r")\b"
-    match = re.search(pattern, text)
-    return text[match.start() :].strip() if match else ""
+    for match in re.finditer(pattern, text):
+        # "drips on it" describes the product, not where it is: skip a preposition
+        # followed by a pronoun and keep looking.
+        if re.match(r"(it|them|this|that|top)\b", text[match.end() :].strip()):
+            continue
+        return text[match.start() :].strip()
+    return ""
 
 
-def dreambooth_caption(raw_caption: str, token: str, class_noun: str) -> str:
-    """Build "a photo of <token> <class_noun> [scene]"."""
-    scene = extract_scene(raw_caption)
+def dreambooth_caption(
+    raw_caption: str, token: str, class_noun: str, scene: str | None = None
+) -> str:
+    """Build "a photo of <token> <class_noun> [scene]".
+
+    `scene` overrides the auto-extracted one: used when the true setting is known
+    (e.g. every ABO studio shot is "on a white background").
+    """
+    scene = scene if scene is not None else extract_scene(raw_caption)
     base = f"a photo of {token} {class_noun}"
     return f"{base} {scene}" if scene else base
 
 
 def caption_folder(
-    train_dir: Path, captioner: Captioner, token: str, class_noun: str, overwrite: bool = False
+    train_dir: Path,
+    captioner: Captioner,
+    token: str,
+    class_noun: str,
+    overwrite: bool = False,
+    scene: str | None = None,
 ) -> dict[str, dict[str, str]]:
     """Write <image>.txt next to every training PNG.
 
@@ -80,7 +96,7 @@ def caption_folder(
             results[img_path.name] = {"raw": None, "caption": txt.read_text(encoding="utf-8")}
             continue
         raw = captioner(Image.open(img_path))
-        cap = dreambooth_caption(raw, token, class_noun)
+        cap = dreambooth_caption(raw, token, class_noun, scene)
         txt.write_text(cap, encoding="utf-8")
         results[img_path.name] = {"raw": raw, "caption": cap}
     return results

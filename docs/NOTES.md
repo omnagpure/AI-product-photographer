@@ -62,7 +62,8 @@ a single measurement, not an average. Image saved on Drive (not in git).
 
 | Step | Code | What it does |
 |---|---|---|
-| Preprocess | `src/data/preprocess.py` | EXIF-rotate, centre-crop, resize to 1024², drop blurry (variance of Laplacian), drop near-duplicates (dHash), fixed-seed 3-photo holdout |
+| Download | `src/data/abo.py` | picks evenly spaced views from an ABO spin, downloads only those, writes SOURCE.md attribution |
+| Preprocess | `src/data/preprocess.py` | EXIF-rotate, pad or centre-crop to 1024², drop blurry (relative variance of Laplacian), drop near-duplicates (16×16 dHash on the product area), fixed-seed 3-photo holdout |
 | Background removal | `src/data/remove_bg.py` | rembg U²-Net → RGBA cut-out + binary mask (+ mask coverage to spot failures) |
 | Captions | `src/data/caption.py` | BLIP caption → `a photo of sks <class> <scene>`; never overwrites hand edits; validates the token |
 | Class images | `src/data/class_images.py` | 100 × "a photo of a <class>" from plain SDXL, one seed each, resumable (GPU / Colab) |
@@ -70,7 +71,7 @@ a single measurement, not an average. Image saved on Drive (not in git).
 | Data card | `src/data/data_card.py`, `make data-card` | builds `data/DATA_CARD.md` from the JSON reports (no hand-typed numbers) |
 | Product list | `data/products.yaml` | name → class noun, description, difficulty |
 
-32 new CPU tests (47 total), using synthetic images and fake segmenter/captioner.
+45 new CPU tests (60 total), using synthetic images and fake segmenter/captioner/downloader.
 
 **Why these choices**
 
@@ -110,4 +111,67 @@ a single measurement, not an average. Image saved on Drive (not in git).
   valid `a photo of sks bottle ...` caption, but the scene words were wrong → this is why every
   caption is checked and fixed by hand before training.
 
-**Measured numbers on real photos**: _from `reports/data/*.json` once photos are prepared — none yet._
+**Data source change: ABO instead of own photos (decided 2026-12-19)**
+
+Own photos were not available, so (after proposing options) all products come from the Amazon
+Berkeley Objects 360° spins (CC BY 4.0): 72 turntable shots per product, 5° apart. 20 evenly
+spaced views per product stand in for "15–20 phone photos". The Google DreamBooth dataset was
+rejected for training (only 4–6 photos per object) and stays the planned benchmark.
+Products cover the four difficulty types:
+
+| Product | ABO spin | Tests |
+|---|---|---|
+| vase (teal drip-glaze ceramic) | daebaae5 | simple shape, plain colour |
+| clock (wall clock, "De PARIS 1965" + numerals) | 85019426 | text/numbers; only views within ±60° |
+| terrarium (glass + gold frame) | 56d3fd69 | transparent / reflective |
+| pillow (yellow striped) | edf04f8e | soft fabric texture |
+
+**Problems found on real data, and fixes (with the measurements that drove them)**
+
+1. *Blur threshold 100 dropped every photo.* Vase views scored 31–45: smooth ceramic on a plain
+   background has few edges even when perfectly sharp. A fixed threshold does not transfer
+   between scenes, so blur is now relative: blurry = below max(10, 0.5 × the product's median).
+   This still catches camera shake (one shot much softer than its set).
+2. *dHash 8×8 dropped 18/20 vase views as duplicates.* Rotating a round vase 18° keeps the
+   silhouette, so 8×8 hashes of the padded frame differed by only 0–6 bits. Measured options:
+
+   | Hash | Distance between neighbouring views (min/median) |
+   |---|---|
+   | 8×8, whole frame | 0 / 2 of 64 bits |
+   | 8×8, product area | 7 / 11 of 64 |
+   | 16×16, whole frame | 23 / 29 of 256 |
+   | **16×16, product area** | **43 / 54 of 256** |
+
+   A true duplicate (same view, +4 brightness) is 1 bit apart with 16×16 on the product area →
+   chosen, threshold 10 bits.
+3. *Centre crop would cut tall products* (vase is 473×758) → `crop_mode: pad` pads to a square
+   with the background colour (median of the border pixels).
+4. *Bad scene words in captions.* BLIP described the products well ("a blue and white vase with
+   drips of paint on it", "a black clock with gold numbers on it", "a brass and glass pyramid
+   candle holder") but the rule took "on it" as the scene. Fixed: a preposition followed by a
+   pronoun is skipped. Hand fix: all ABO shots share one setting, so `caption_scene: on a white
+   background` is set per product → `a photo of sks vase on a white background`.
+5. *Slow runs:* the network kept resetting connections to the Hugging Face Hub (5 retries per
+   model load). Running with `HF_HUB_OFFLINE=1` once models are cached avoids it.
+
+**Measured numbers** (source: `reports/data/<product>.json`, 2026-12-19)
+
+| Product | Raw | Blurry dropped | Duplicates dropped | Train | Holdout | Cut-outs flagged |
+|---|---|---|---|---|---|---|
+| vase | 20 | 0 | 0 | 17 | 3 | 0 |
+| clock | 20 | 0 | 2 | 15 | 3 | 0 |
+| terrarium | 20 | 0 | 0 | 17 | 3 | 0 |
+| pillow | 20 | 0 | 0 | 17 | 3 | 0 |
+
+Source resolution is 473–1000 px per side, so every image is upscaled to 1024 (a known
+limitation: slightly soft training images).
+
+**Visual check of cut-outs**: vase, clock and pillow are clean (clock text stays legible at
+oblique angles). **Terrarium glass is patchy**: the gold frame is kept but some glass panes are
+removed and others keep a white haze; U²-Net is not built for transparent objects. Expected
+consequence: approach B (pasting the exact cut-out) should look worst on the terrarium; a
+failure case to measure in Phase 5.
+
+**Status**: done-when met for product data (every product has 12+ captioned training images,
+cut-outs, 3 holdout photos; `data/DATA_CARD.md` generated). Class images: run
+`notebooks/01_prepare_data.ipynb` on Colab (4 classes × 100 images ≈ 4 × 47 min).

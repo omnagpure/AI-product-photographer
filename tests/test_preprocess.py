@@ -34,19 +34,28 @@ def test_sharp_image_scores_higher_than_blurry():
     assert pp.laplacian_variance(sharp_photo(3)) > 10 * pp.laplacian_variance(blurry_photo(3))
 
 
-def test_is_blurry_flags_blurred_image_only():
-    assert pp.is_blurry(blurry_photo(4))
-    assert not pp.is_blurry(sharp_photo(4))
+def test_blur_cutoff_is_relative_to_the_set():
+    scores = [pp.laplacian_variance(sharp_photo(i)) for i in range(5)]
+    scores.append(pp.laplacian_variance(blurry_photo(9)))
+    cutoff = pp.blur_cutoff(scores)
+    assert scores[-1] < cutoff  # the blurred one is flagged
+    assert all(s >= cutoff for s in scores[:-1])  # sharp ones kept
+
+
+def test_blur_cutoff_scales_with_scene():
+    # A smooth studio set (low scores) must not be flagged wholesale.
+    assert pp.blur_cutoff([31.0, 35.0, 37.0]) < 31.0
+    assert pp.blur_cutoff([1.0, 2.0, 3.0]) == 10.0  # absolute floor
 
 
 def test_dhash_same_for_slightly_brighter_copy():
     a = sharp_photo(5)
     b = Image.eval(a, lambda v: min(255, v + 4))
-    assert pp.hamming(pp.dhash(a), pp.dhash(b)) <= 5
+    assert pp.hamming(pp.dhash(a), pp.dhash(b)) <= 10
 
 
 def test_dhash_differs_for_different_images():
-    assert pp.hamming(pp.dhash(sharp_photo(6)), pp.dhash(sharp_photo(7))) > 5
+    assert pp.hamming(pp.dhash(sharp_photo(6)), pp.dhash(sharp_photo(7))) > 10
 
 
 def test_find_duplicates_keeps_first_drops_later():
@@ -85,3 +94,20 @@ def test_preprocess_rerun_removes_stale_files(raw_dir):
     (train_dir / "old_photo.png").write_bytes(b"stale")
     pp.preprocess_product(raw_dir, train_dir, hold_dir, size=64, blur_check_size=64)
     assert not (train_dir / "old_photo.png").exists()
+
+
+def test_product_bbox_crop_finds_the_product():
+    img = Image.new("RGB", (100, 100), "white")
+    img.paste(Image.new("RGB", (20, 40), (200, 30, 30)), (30, 10))
+    assert pp.product_bbox_crop(img).size == (20, 40)
+
+
+def test_rotated_views_of_a_studio_product_are_not_duplicates():
+    # Same silhouette, different surface pattern (like a vase turned 18 degrees).
+    def view(seed):
+        img = Image.new("RGB", (200, 200), "white")
+        img.paste(sharp_photo(seed, (60, 120)), (70, 40))
+        return img
+
+    a, b = view(1), view(2)
+    assert pp.hamming(pp.dhash(pp.product_bbox_crop(a)), pp.dhash(pp.product_bbox_crop(b))) > 10

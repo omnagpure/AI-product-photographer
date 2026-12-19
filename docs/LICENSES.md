@@ -25,7 +25,7 @@ Licences were read from the Hugging Face model metadata on the date shown.
 
 | Dataset | Licence | Checked | Notes |
 |---|---|---|---|
-| Own product photos | Own work | — | Only products we own / may show in a portfolio. |
+| Amazon Berkeley Objects (ABO) — 360° spin images | CC BY 4.0 | 2026-12-19 | **Source of all product photos.** Attribution required: Collins et al., "ABO: Dataset and Benchmarks for Real-World 3D Object Understanding", CVPR 2022. Per-product `SOURCE.md` lists the spin id and views. Products are Amazon house brands (Stone & Beam, Rivet) with no visible logos; product names are used only to identify the source. Images are not committed to git (downloaded by `src/data/abo.py`). |
 | Google DreamBooth benchmark (github.com/google/dreambooth) | Repo: CC-BY-4.0; images: Unsplash Licence or taken by the authors (`dataset/references_and_licenses.txt`) | 2026-12-19 | Research benchmark use is allowed. Attribute the authors (Ruiz et al., 2023). Do not redistribute the photos as a dataset; download them from the original repo. Planned object subjects: `can`, `teapot`, `vase`, `shiny_sneaker`, `clock`. |
 
 ## Still to check (added in the phase that uses them)

@@ -59,6 +59,34 @@ def center_crop_resize(img: Image.Image, size: int = 1024) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
+def border_color(img: Image.Image) -> tuple[int, int, int]:
+    """Median colour of the outermost pixel ring = the studio background colour."""
+    a = np.asarray(img.convert("RGB"))
+    ring = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
+    return tuple(int(v) for v in np.median(ring, axis=0))
+
+
+def pad_to_square_resize(img: Image.Image, size: int = 1024) -> Image.Image:
+    """Pad the short side with the background colour, then resize to size x size.
+
+    For studio shots of tall/wide products (e.g. a 473x758 vase) a centre crop
+    would cut off the top and bottom; padding keeps the whole product.
+    """
+    w, h = img.size
+    side = max(w, h)
+    canvas = Image.new("RGB", (side, side), border_color(img))
+    canvas.paste(img.convert("RGB"), ((side - w) // 2, (side - h) // 2))
+    return canvas.resize((size, size), Image.LANCZOS)
+
+
+def to_square(img: Image.Image, size: int = 1024, mode: str = "center") -> Image.Image:
+    if mode == "center":
+        return center_crop_resize(img, size)
+    if mode == "pad":
+        return pad_to_square_resize(img, size)
+    raise ValueError(f"crop mode must be 'center' or 'pad', got {mode!r}")
+
+
 # ---------------------------------------------------------------------------
 # Blur check: variance of the Laplacian
 # ---------------------------------------------------------------------------
@@ -82,17 +110,44 @@ def laplacian_variance(img: Image.Image, size: int = 512) -> float:
     return float(lap.var())
 
 
-def is_blurry(img: Image.Image, threshold: float = 100.0, size: int = 512) -> bool:
+def blur_cutoff(scores: list[float], floor: float = 10.0, relative: float = 0.5) -> float:
+    """Sharpness below which a photo counts as blurry: `relative` x the set's median,
+    but never below an absolute `floor` (almost no edges at all = always blurry)."""
+    return max(floor, relative * float(np.median(scores))) if scores else floor
+
+
+def is_blurry(img: Image.Image, threshold: float = 10.0, size: int = 512) -> bool:
     return laplacian_variance(img, size) < threshold
 
 
 # ---------------------------------------------------------------------------
 # Near-duplicate removal: difference hash (dHash)
 # ---------------------------------------------------------------------------
-def dhash(img: Image.Image, hash_size: int = 8) -> int:
-    """64-bit perceptual hash: shrink to 9x8 grey, compare each pixel with its right
-    neighbour (brighter? 1 : 0). Near-identical photos give hashes that differ in
-    only a few bits, even after small changes in exposure or compression.
+def product_bbox_crop(img: Image.Image, tol: int = 30) -> Image.Image:
+    """Crop to the pixels that differ from the background (border) colour.
+
+    On studio shots most of the frame is plain background; hashing only the
+    product makes the hash describe the product, not the empty space around it.
+    Phone photos with busy backgrounds simply keep (almost) the whole frame.
+    """
+    a = np.asarray(img.convert("RGB")).astype(np.int32)
+    fg = np.abs(a - np.array(border_color(img))).sum(axis=2) > tol
+    ys, xs = np.where(fg)
+    if len(xs) == 0:
+        return img
+    return img.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+
+
+def dhash(img: Image.Image, hash_size: int = 16) -> int:
+    """Perceptual hash (hash_size^2 bits): shrink to (hash_size+1) x hash_size grey,
+    compare each pixel with its right neighbour (brighter? 1 : 0). Near-identical
+    photos give hashes that differ in only a few bits, even after small changes in
+    exposure or compression.
+
+    16x16 = 256 bits, not the classic 8x8: measured on the ABO vase, 8x8 could not
+    tell 18-degree-apart views of a round vase from duplicates (0-6 bits apart),
+    while 16x16 on the product area gives 43-54 bits apart vs 1 bit for a true
+    duplicate.
     """
     g = _to_gray_array(img.resize((hash_size + 1, hash_size), Image.BILINEAR))
     bits = (g[:, 1:] > g[:, :-1]).flatten()
@@ -104,7 +159,7 @@ def hamming(a: int, b: int) -> int:
     return bin(a ^ b).count("1")
 
 
-def find_duplicates(hashes: list[int], max_distance: int = 5) -> set[int]:
+def find_duplicates(hashes: list[int], max_distance: int = 10) -> set[int]:
     """Indices to drop: any image within max_distance bits of an earlier kept image."""
     drop: set[int] = set()
     for i in range(len(hashes)):
@@ -140,6 +195,7 @@ def split_holdout(names: list[str], num_holdout: int = 3, seed: int = 42):
 class PreprocessReport:
     raw_count: int
     blurry: dict[str, float]  # file -> sharpness score
+    blur_cutoff: float
     duplicates: list[str]
     train: list[str]
     holdout: list[str]
@@ -151,27 +207,32 @@ def preprocess_product(
     train_dir: Path,
     holdout_dir: Path,
     size: int = 1024,
-    blur_threshold: float = 100.0,
+    blur_threshold: float = 10.0,
+    blur_relative: float = 0.5,
     blur_check_size: int = 512,
-    dedupe_max_distance: int = 5,
+    dedupe_max_distance: int = 10,
     num_holdout: int = 3,
     seed: int = 42,
+    crop_mode: str = "center",
 ) -> PreprocessReport:
     """raw/ -> (drop blurry, drop duplicates, crop 1024) -> train/ + holdout/ as PNG."""
     paths = list_images(raw_dir)
-    images, sharpness, blurry = {}, {}, {}
+    all_images, sharpness = {}, {}
     for p in paths:
-        img = center_crop_resize(load_image(p), size)
-        score = round(laplacian_variance(img, blur_check_size), 1)
-        sharpness[p.name] = score
-        if score < blur_threshold:
-            blurry[p.name] = score
-        else:
-            images[p.name] = img
+        all_images[p.name] = to_square(load_image(p), size, crop_mode)
+        sharpness[p.name] = round(laplacian_variance(all_images[p.name], blur_check_size), 1)
+
+    # Blur is judged relative to the other photos of the same product: how sharp a
+    # photo "should" be depends on the scene (a smooth vase on white scores ~35, a
+    # busy desk scene 300+), but camera shake makes one shot far softer than its set.
+    cutoff = blur_cutoff(list(sharpness.values()), blur_threshold, blur_relative)
+    blurry = {n: s for n, s in sharpness.items() if s < cutoff}
+    images = {n: im for n, im in all_images.items() if n not in blurry}
 
     # Among duplicates keep the sharpest: sort by sharpness, best first.
     names = sorted(images, key=lambda n: -sharpness[n])
-    dup_idx = find_duplicates([dhash(images[n]) for n in names], dedupe_max_distance)
+    hashes = [dhash(product_bbox_crop(images[n])) for n in names]
+    dup_idx = find_duplicates(hashes, dedupe_max_distance)
     duplicates = sorted(names[i] for i in dup_idx)
     kept = [n for i, n in enumerate(names) if i not in dup_idx]
 
@@ -186,6 +247,7 @@ def preprocess_product(
     return PreprocessReport(
         raw_count=len(paths),
         blurry=blurry,
+        blur_cutoff=round(cutoff, 1),
         duplicates=duplicates,
         train=[f"{Path(n).stem}.png" for n in train],
         holdout=[f"{Path(n).stem}.png" for n in holdout],

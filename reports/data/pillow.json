@@ -1,0 +1,172 @@
+{
+  "product": "pillow",
+  "class_noun": "pillow",
+  "identifier": "sks pillow",
+  "timestamp_utc": "2026-12-19T11:51:56+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 3,
+    "seed": 42,
+    "min_train_images": 12,
+    "crop_mode": "pad"
+  },
+  "preprocess": {
+    "raw_count": 20,
+    "blurry": {},
+    "blur_cutoff": 59.3,
+    "duplicates": [],
+    "train": [
+      "pillow_az015.png",
+      "pillow_az035.png",
+      "pillow_az070.png",
+      "pillow_az090.png",
+      "pillow_az105.png",
+      "pillow_az125.png",
+      "pillow_az160.png",
+      "pillow_az180.png",
+      "pillow_az195.png",
+      "pillow_az215.png",
+      "pillow_az230.png",
+      "pillow_az250.png",
+      "pillow_az270.png",
+      "pillow_az285.png",
+      "pillow_az305.png",
+      "pillow_az320.png",
+      "pillow_az340.png"
+    ],
+    "holdout": [
+      "pillow_az000.png",
+      "pillow_az050.png",
+      "pillow_az140.png"
+    ],
+    "sharpness": {
+      "pillow_az000.jpg": 221.9,
+      "pillow_az015.jpg": 242.1,
+      "pillow_az035.jpg": 240.0,
+      "pillow_az050.jpg": 228.4,
+      "pillow_az070.jpg": 181.3,
+      "pillow_az090.jpg": 128.4,
+      "pillow_az105.jpg": 95.2,
+      "pillow_az125.jpg": 70.1,
+      "pillow_az140.jpg": 72.3,
+      "pillow_az160.jpg": 93.7,
+      "pillow_az180.jpg": 120.2,
+      "pillow_az195.jpg": 130.7,
+      "pillow_az215.jpg": 126.5,
+      "pillow_az230.jpg": 116.9,
+      "pillow_az250.jpg": 102.0,
+      "pillow_az270.jpg": 81.9,
+      "pillow_az285.jpg": 70.8,
+      "pillow_az305.jpg": 85.2,
+      "pillow_az320.jpg": 114.1,
+      "pillow_az340.jpg": 167.8
+    }
+  },
+  "cutout_mask_coverage": {
+    "pillow_az015.png": 0.595,
+    "pillow_az035.png": 0.609,
+    "pillow_az070.png": 0.502,
+    "pillow_az090.png": 0.386,
+    "pillow_az105.png": 0.292,
+    "pillow_az125.png": 0.254,
+    "pillow_az160.png": 0.448,
+    "pillow_az180.png": 0.548,
+    "pillow_az195.png": 0.596,
+    "pillow_az215.png": 0.612,
+    "pillow_az230.png": 0.584,
+    "pillow_az250.png": 0.502,
+    "pillow_az270.png": 0.384,
+    "pillow_az285.png": 0.291,
+    "pillow_az305.png": 0.253,
+    "pillow_az320.png": 0.321,
+    "pillow_az340.png": 0.451,
+    "pillow_az000.png": 0.549,
+    "pillow_az050.png": 0.582,
+    "pillow_az140.png": 0.32
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "pillow_az015.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az035.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az070.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az090.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az105.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az125.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az160.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az180.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az195.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az215.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az230.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az250.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az270.png": {
+      "raw": "a yellow pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az285.png": {
+      "raw": "a yellow pillow with a white stripe on it",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az305.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az320.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    },
+    "pillow_az340.png": {
+      "raw": "a yellow and white striped pillow on a white background",
+      "caption": "a photo of sks pillow on a white background"
+    }
+  },
+  "caption_scene_override": "on a white background",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 17,
+    "holdout_images": 3,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

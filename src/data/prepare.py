@@ -39,6 +39,7 @@ def prepare_product(
     skip_bg: bool = False,
     skip_caption: bool = False,
     overwrite_captions: bool = False,
+    caption_scene: str | None = None,
     reports_dir: Path = REPORTS_DIR / "data",
 ) -> dict:
     """Run every step; segmenter/captioner can be injected (tests use fakes)."""
@@ -54,10 +55,12 @@ def prepare_product(
         dirs["holdout"],
         size=settings.size,
         blur_threshold=settings.blur_threshold,
+        blur_relative=settings.blur_relative,
         blur_check_size=settings.blur_check_size,
         dedupe_max_distance=settings.dedupe_max_distance,
         num_holdout=settings.num_holdout,
         seed=settings.seed,
+        crop_mode=settings.crop_mode,
     )
     report: dict = {
         "product": product,
@@ -78,8 +81,14 @@ def prepare_product(
     if not skip_caption:
         captioner = captioner or make_blip_captioner(CAPTION_MODEL_ID)
         report["captions"] = caption_folder(
-            dirs["train"], captioner, token, class_noun, overwrite=overwrite_captions
+            dirs["train"],
+            captioner,
+            token,
+            class_noun,
+            overwrite=overwrite_captions,
+            scene=caption_scene,
         )
+        report["caption_scene_override"] = caption_scene
         report["caption_model"] = CAPTION_MODEL_ID
     report["caption_problems"] = validate_captions(dirs["train"], token)
 
@@ -127,13 +136,25 @@ def main(argv: list[str] | None = None) -> None:
     products = load_products()
     if args.product not in products:
         raise SystemExit(f"'{args.product}' is not in data/products.yaml")
+    info = products[args.product]
+    raw = product_dirs(args.product)["raw"]
+    if info.get("source") == "abo" and not raw.exists():
+        from src.config import DATA_DIR
+        from src.data.abo import download_product
+
+        frames = download_product(args.product, info, raw, DATA_DIR / "cache" / "abo_spins.csv.gz")
+        print(f"downloaded {len(frames)} ABO views -> {raw}")
     report = prepare_product(
         args.product,
         products[args.product]["class_noun"],
-        settings=DataPrepSettings(blur_threshold=args.blur_threshold),
+        settings=DataPrepSettings(
+            blur_threshold=args.blur_threshold,
+            crop_mode=products[args.product].get("crop_mode", "center"),
+        ),
         skip_bg=args.skip_bg,
         skip_caption=args.skip_caption,
         overwrite_captions=args.overwrite_captions,
+        caption_scene=info.get("caption_scene"),
     )
     print(summarize(report))
 

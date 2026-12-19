@@ -1,0 +1,163 @@
+{
+  "product": "clock",
+  "class_noun": "clock",
+  "identifier": "sks clock",
+  "timestamp_utc": "2026-12-19T11:49:27+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 3,
+    "seed": 42,
+    "min_train_images": 12,
+    "crop_mode": "pad"
+  },
+  "preprocess": {
+    "raw_count": 20,
+    "blurry": {},
+    "blur_cutoff": 207.5,
+    "duplicates": [
+      "clock_az010.jpg",
+      "clock_az320.jpg"
+    ],
+    "train": [
+      "clock_az015.png",
+      "clock_az020.png",
+      "clock_az035.png",
+      "clock_az040.png",
+      "clock_az045.png",
+      "clock_az055.png",
+      "clock_az300.png",
+      "clock_az305.png",
+      "clock_az315.png",
+      "clock_az325.png",
+      "clock_az330.png",
+      "clock_az340.png",
+      "clock_az345.png",
+      "clock_az350.png",
+      "clock_az355.png"
+    ],
+    "holdout": [
+      "clock_az005.png",
+      "clock_az030.png",
+      "clock_az060.png"
+    ],
+    "sharpness": {
+      "clock_az005.jpg": 515.7,
+      "clock_az010.jpg": 502.5,
+      "clock_az015.jpg": 474.4,
+      "clock_az020.jpg": 450.1,
+      "clock_az030.jpg": 414.0,
+      "clock_az035.jpg": 409.9,
+      "clock_az040.jpg": 419.6,
+      "clock_az045.jpg": 416.1,
+      "clock_az055.jpg": 385.8,
+      "clock_az060.jpg": 366.1,
+      "clock_az300.jpg": 235.7,
+      "clock_az305.jpg": 248.2,
+      "clock_az315.jpg": 271.6,
+      "clock_az320.jpg": 289.5,
+      "clock_az325.jpg": 326.1,
+      "clock_az330.jpg": 378.0,
+      "clock_az340.jpg": 500.5,
+      "clock_az345.jpg": 534.8,
+      "clock_az350.jpg": 538.6,
+      "clock_az355.jpg": 533.3
+    }
+  },
+  "cutout_mask_coverage": {
+    "clock_az015.png": 0.755,
+    "clock_az020.png": 0.738,
+    "clock_az035.png": 0.651,
+    "clock_az040.png": 0.612,
+    "clock_az045.png": 0.568,
+    "clock_az055.png": 0.468,
+    "clock_az300.png": 0.412,
+    "clock_az305.png": 0.468,
+    "clock_az315.png": 0.569,
+    "clock_az325.png": 0.652,
+    "clock_az330.png": 0.686,
+    "clock_az340.png": 0.738,
+    "clock_az345.png": 0.756,
+    "clock_az350.png": 0.768,
+    "clock_az355.png": 0.775,
+    "clock_az005.png": 0.775,
+    "clock_az030.png": 0.685,
+    "clock_az060.png": 0.413
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "clock_az015.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az020.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az035.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az040.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az045.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az055.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az300.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az305.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az315.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az325.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az330.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az340.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az345.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az350.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    },
+    "clock_az355.png": {
+      "raw": "a black clock with gold numbers on it",
+      "caption": "a photo of sks clock on a white background"
+    }
+  },
+  "caption_scene_override": "on a white background",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 15,
+    "holdout_images": 3,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

@@ -32,3 +32,6 @@ reports/grids/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Downloaded dataset metadata (re-downloadable)
+data/cache/

@@ -73,12 +73,14 @@ class DataPrepSettings:
     """Phase 1 data preparation settings."""
 
     size: int = 1024  # SDXL native resolution
-    blur_threshold: float = 100.0  # variance of Laplacian below this = blurry
+    blur_threshold: float = 10.0  # absolute floor: variance of Laplacian below this = blurry
+    blur_relative: float = 0.5  # ...or below 0.5 x the product's median sharpness
     blur_check_size: int = 512  # measure blur at a fixed size so the threshold is comparable
-    dedupe_max_distance: int = 5  # dHash bits that may differ and still count as duplicate
+    dedupe_max_distance: int = 10  # of 256 dHash bits; measured: dup ~1, new view 43+
     num_holdout: int = 3
     seed: int = 42
     min_train_images: int = 12
+    crop_mode: str = "center"  # "pad" for studio shots (products.yaml crop_mode)
 
 
 # ---------------------------------------------------------------------------

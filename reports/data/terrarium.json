@@ -1,0 +1,172 @@
+{
+  "product": "terrarium",
+  "class_noun": "terrarium",
+  "identifier": "sks terrarium",
+  "timestamp_utc": "2026-12-19T11:50:37+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 3,
+    "seed": 42,
+    "min_train_images": 12,
+    "crop_mode": "pad"
+  },
+  "preprocess": {
+    "raw_count": 20,
+    "blurry": {},
+    "blur_cutoff": 94.3,
+    "duplicates": [],
+    "train": [
+      "terrarium_az015.png",
+      "terrarium_az035.png",
+      "terrarium_az070.png",
+      "terrarium_az090.png",
+      "terrarium_az105.png",
+      "terrarium_az125.png",
+      "terrarium_az160.png",
+      "terrarium_az180.png",
+      "terrarium_az195.png",
+      "terrarium_az215.png",
+      "terrarium_az230.png",
+      "terrarium_az250.png",
+      "terrarium_az270.png",
+      "terrarium_az285.png",
+      "terrarium_az305.png",
+      "terrarium_az320.png",
+      "terrarium_az340.png"
+    ],
+    "holdout": [
+      "terrarium_az000.png",
+      "terrarium_az050.png",
+      "terrarium_az140.png"
+    ],
+    "sharpness": {
+      "terrarium_az000.jpg": 226.5,
+      "terrarium_az015.jpg": 160.7,
+      "terrarium_az035.jpg": 160.2,
+      "terrarium_az050.jpg": 175.6,
+      "terrarium_az070.jpg": 177.8,
+      "terrarium_az090.jpg": 185.6,
+      "terrarium_az105.jpg": 222.1,
+      "terrarium_az125.jpg": 147.4,
+      "terrarium_az140.jpg": 195.8,
+      "terrarium_az160.jpg": 198.6,
+      "terrarium_az180.jpg": 171.8,
+      "terrarium_az195.jpg": 205.6,
+      "terrarium_az215.jpg": 143.0,
+      "terrarium_az230.jpg": 199.5,
+      "terrarium_az250.jpg": 191.6,
+      "terrarium_az270.jpg": 238.1,
+      "terrarium_az285.jpg": 162.1,
+      "terrarium_az305.jpg": 166.0,
+      "terrarium_az320.jpg": 210.1,
+      "terrarium_az340.jpg": 235.1
+    }
+  },
+  "cutout_mask_coverage": {
+    "terrarium_az015.png": 0.387,
+    "terrarium_az035.png": 0.338,
+    "terrarium_az070.png": 0.425,
+    "terrarium_az090.png": 0.43,
+    "terrarium_az105.png": 0.242,
+    "terrarium_az125.png": 0.143,
+    "terrarium_az160.png": 0.414,
+    "terrarium_az180.png": 0.451,
+    "terrarium_az195.png": 0.277,
+    "terrarium_az215.png": 0.197,
+    "terrarium_az230.png": 0.2,
+    "terrarium_az250.png": 0.426,
+    "terrarium_az270.png": 0.417,
+    "terrarium_az285.png": 0.291,
+    "terrarium_az305.png": 0.169,
+    "terrarium_az320.png": 0.274,
+    "terrarium_az340.png": 0.423,
+    "terrarium_az000.png": 0.438,
+    "terrarium_az050.png": 0.223,
+    "terrarium_az140.png": 0.295
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "terrarium_az015.png": {
+      "raw": "a brass and glass geometric box with a clear lid",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az035.png": {
+      "raw": "a brass and glass triangular shaped display case",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az070.png": {
+      "raw": "a brass and glass pyramid shaped candle holder",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az090.png": {
+      "raw": "a gold and clear glass pyramid shaped box",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az105.png": {
+      "raw": "a glass and brass geometric box with a gold frame",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az125.png": {
+      "raw": "a brass and glass box with a triangular shape",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az160.png": {
+      "raw": "a brass and glass pyramid candle holder",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az180.png": {
+      "raw": "a brass and glass pyramid shaped candle holder",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az195.png": {
+      "raw": "a glass and brass geometric box with a gold frame",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az215.png": {
+      "raw": "a brass and glass geometric box with a triangular shape",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az230.png": {
+      "raw": "a brass and glass geometric box with a clear lid",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az250.png": {
+      "raw": "a brass and glass hanging lantern with a triangular shape",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az270.png": {
+      "raw": "a gold and glass pyramid shaped box with a clear lid",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az285.png": {
+      "raw": "a gold and glass pyramid shaped box with a clear lid",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az305.png": {
+      "raw": "a brass and glass display case with a triangular shape",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az320.png": {
+      "raw": "a glass and brass geometric box with a gold frame",
+      "caption": "a photo of sks terrarium on a white background"
+    },
+    "terrarium_az340.png": {
+      "raw": "an octagonal brass and glass display case",
+      "caption": "a photo of sks terrarium on a white background"
+    }
+  },
+  "caption_scene_override": "on a white background",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 17,
+    "holdout_images": 3,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

@@ -75,3 +75,19 @@ def test_validate_captions_token_must_be_whole_word(tmp_path):
     d = _train_dir(tmp_path, 1)
     (d / "img_0.txt").write_text("a photo of asks bottle")
     assert cap.validate_captions(d, "sks")
+
+
+def test_extract_scene_skips_pronoun_phrases():
+    assert cap.extract_scene("a blue vase with drips of paint on it") == ""
+    assert cap.extract_scene("a black clock with gold numbers on it") == ""
+
+
+def test_extract_scene_finds_real_scene_after_pronoun_phrase():
+    assert cap.extract_scene("a mug with a logo on it on a wooden desk") == "on a wooden desk"
+
+
+def test_scene_override_replaces_auto_scene(tmp_path):
+    assert (
+        cap.dreambooth_caption("a vase with drips on it", "sks", "vase", "on a white background")
+        == "a photo of sks vase on a white background"
+    )
