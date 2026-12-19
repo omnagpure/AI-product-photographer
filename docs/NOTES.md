@@ -42,4 +42,16 @@
   (wrapped in `enable_vae_slicing()` so either API works), and renamed `torch_dtype` → `dtype`.
   Lesson: pinning exact versions makes such breaks show up once, at setup, not randomly later.
 
-**Measured numbers**: _filled in from `reports/phase0_smoke.json` after the Colab run — none yet._
+**Measured numbers** (source: `reports/phase0_smoke.json`, Colab Tesla T4, 2026-12-19)
+
+| Metric | Value | Meaning |
+|---|---|---|
+| Pipeline load time | 41.8 s | Weights already downloaded; disk → GPU, fp16 |
+| Seconds per image (first run) | 28.31 s | 1024×1024, 30 steps, guidance 6.0, seed 42; includes CUDA warm-up |
+| Peak GPU memory | 8.95 GB | Of ~15 GB on a T4 → ~6 GB headroom for LoRA training extras |
+
+Software: torch 2.14.1+cu130, diffusers 0.43.0, Python 3.13.18.
+The 28 s/image is inside the roadmap's expected 20–40 s range for a T4. One image, one run:
+a single measurement, not an average. Image saved on Drive (not in git).
+
+**Status**: Phase 0 done — CI green on GitHub and SDXL generates an image on Colab.

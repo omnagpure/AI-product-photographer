@@ -1,0 +1,23 @@
+{
+  "phase": 0,
+  "timestamp_utc": "2026-12-19T11:08:04+00:00",
+  "model_id": "stabilityai/stable-diffusion-xl-base-1.0",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "diffusers": "0.43.0",
+  "python": "3.13.18",
+  "load_seconds": 41.8,
+  "seconds_per_image_first_run": 28.31,
+  "peak_gpu_memory_gb": 8.95,
+  "settings": {
+    "num_inference_steps": 30,
+    "guidance_scale": 6.0,
+    "width": 1024,
+    "height": 1024,
+    "seed": 42,
+    "negative_prompt": "blurry, low quality, distorted, watermark, text artifacts",
+    "prompt": "product photo of a stainless steel water bottle on a marble table, soft studio lighting",
+    "num_images": 1
+  },
+  "image": "/content/drive/MyDrive/ai-product-photographer/phase0/sdxl_smoke_seed42.png"
+}
