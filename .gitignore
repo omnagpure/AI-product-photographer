@@ -23,8 +23,10 @@ data/products/*/train/
 data/products/*/holdout/
 data/class_images/*
 !data/class_images/.gitkeep
+# Grids: only small JPEG summaries (pre-commit blocks files > 1 MB)
 reports/grids/*
 !reports/grids/.gitkeep
+!reports/grids/*.jpg
 
 # Notebooks / editors / OS
 .ipynb_checkpoints/

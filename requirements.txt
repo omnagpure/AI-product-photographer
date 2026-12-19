@@ -1,8 +1,6 @@
 # Pinned ML stack (PyPI versions checked 2026-12-19).
 # torch is NOT listed: Colab ships a CUDA build of torch, and the Docker image (Phase 7)
 # pins its own CUDA torch. Reinstalling torch on Colab often breaks its CUDA setup.
-# Packages for later phases (open_clip, mlflow, fastapi, gradio...) are added
-# in the phase that first needs them, so Colab installs stay small and fast.
 diffusers==0.43.0
 transformers==5.27.1
 accelerate==1.16.0
@@ -19,3 +17,22 @@ python-dotenv==1.2.4
 rembg[cpu]==2.0.93      # 2.0.94 needs numpy>=2.5.5 (conflicts with Colab's numba)
 onnxruntime==1.32.0     # runs the U^2-Net background-removal model
 pillow-heif==1.9.0      # opens iPhone HEIC photos
+
+# Phase 3: training (official diffusers script) + experiment tracking
+tensorboard==2.22.0     # the training script logs to TensorBoard
+mlflow==3.18.2
+
+# Phase 4: approach C edges (ControlNet-canny input)
+opencv-python-headless==5.1.0.95
+
+# Phase 5: evaluation (CLIP + DINOv2 come from transformers; LPIPS from torchmetrics)
+torchmetrics==1.9.0
+
+# Phase 6: watermark (DCT)
+scipy==1.18.1
+
+# Phase 7: API + demo
+fastapi==0.168.3
+uvicorn==0.58.0
+python-multipart==0.0.37
+gradio==6.34.0

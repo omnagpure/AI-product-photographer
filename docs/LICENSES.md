@@ -12,6 +12,11 @@ Licences were read from the Hugging Face model metadata on the date shown.
 | `stable-diffusion-v1-5/stable-diffusion-v1-5` | Fallback only (if SDXL won't fit) | CreativeML OpenRAIL-M | No | 2026-12-19 | Not used unless Colab memory fails. |
 | `Salesforce/blip-image-captioning-base` | Auto-captions (Phase 1) | BSD-3-Clause | No | 2026-12-19 | Chosen over Florence-2 (MIT) because BLIP is built into `transformers` (no `trust_remote_code`). |
 | U²-Net (`u2net.onnx` via rembg) | Background removal (Phase 1) | Apache-2.0 (xuebinqin/U-2-Net) | No | 2026-12-19 | Downloaded by rembg on first use. |
+| `diffusers/controlnet-canny-sdxl-1.0` | Approach C layout control | OpenRAIL++ | No | 2026-12-19 | Same licence family as SDXL. |
+| `openai/clip-vit-base-patch32` | CLIP-I / CLIP-T metrics | MIT (github.com/openai/CLIP; HF card has no licence tag) | No | 2026-12-19 | |
+| `facebook/dinov2-small` | DINO fidelity metric | Apache-2.0 | No | 2026-12-19 | |
+| LPIPS (AlexNet, via torchmetrics) | Diversity metric | BSD-2-Clause (LPIPS) / torchvision weights | No | 2026-12-19 | |
+| diffusers `train_dreambooth_lora_sdxl.py` (tag v0.43.0) | LoRA training script | Apache-2.0 | — | 2026-12-19 | Downloaded at run time, not vendored. |
 
 ## Libraries with model code
 
@@ -28,8 +33,8 @@ Licences were read from the Hugging Face model metadata on the date shown.
 | Amazon Berkeley Objects (ABO) — 360° spin images | CC BY 4.0 | 2026-12-19 | **Source of all product photos.** Attribution required: Collins et al., "ABO: Dataset and Benchmarks for Real-World 3D Object Understanding", CVPR 2022. Per-product `SOURCE.md` lists the spin id and views. Products are Amazon house brands (Stone & Beam, Rivet) with no visible logos; product names are used only to identify the source. Images are not committed to git (downloaded by `src/data/abo.py`). |
 | Google DreamBooth benchmark (github.com/google/dreambooth) | Repo: CC-BY-4.0; images: Unsplash Licence or taken by the authors (`dataset/references_and_licenses.txt`) | 2026-12-19 | Research benchmark use is allowed. Attribute the authors (Ruiz et al., 2023). Do not redistribute the photos as a dataset; download them from the original repo. Planned object subjects: `can`, `teapot`, `vase`, `shiny_sneaker`, `clock`. |
 
-## Still to check (added in the phase that uses them)
+## Not used (would need checking first)
 
-BiRefNet (only if U²-Net cut-outs are poor), ControlNet SDXL depth + Canny and
-Depth Anything / MiDaS (Phase 4), SDXL inpainting (Phase 2/4), DINOv2 and OpenCLIP weights
-(Phase 2/5), Real-ESRGAN (Phase 6).
+BiRefNet, ControlNet-depth + Depth Anything / MiDaS, Real-ESRGAN (see NOTES: cut for time).
+SDXL inpainting uses the SDXL base weights themselves (`AutoPipelineForInpainting.from_pipe`),
+so no extra model/licence.

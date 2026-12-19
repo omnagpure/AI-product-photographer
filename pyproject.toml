@@ -16,6 +16,10 @@ target-version = "py312"
 # E/F = pyflakes + pycodestyle errors, I = import sorting, B = bugbear, UP = pyupgrade
 select = ["E", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares upload parameters as `file: UploadFile = File(...)` by design.
+extend-immutable-calls = ["fastapi.File"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

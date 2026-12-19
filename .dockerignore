@@ -1,0 +1,7 @@
+.venv
+.git
+outputs
+data/products/*/raw
+data/class_images
+data/cache
+**/__pycache__

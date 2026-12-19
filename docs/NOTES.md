@@ -175,3 +175,109 @@ failure case to measure in Phase 5.
 **Status**: done-when met for product data (every product has 12+ captioned training images,
 cut-outs, 3 holdout photos; `data/DATA_CARD.md` generated). Class images: run
 `notebooks/01_prepare_data.ipynb` on Colab (4 classes × 100 images ≈ 4 × 47 min).
+
+## Time-budget change (2026-12-19)
+
+The Claude subscription ends tomorrow, so all remaining code (Phases 2–8) was written and
+CPU-tested in one go, and the GPU steps are left as Colab notebooks to run afterwards
+(`docs/RUNBOOK.md`). Cuts, each switchable back:
+
+| Roadmap | Now | Why | Undo |
+|---|---|---|---|
+| 100–200 class images | 50 per class, 20 steps | ~16 min/class instead of ~47 | `num_class_images`, `class_image_steps` in `src/config.py` |
+| Gradient accumulation 4 | 1 | each optimizer step = 1 forward/backward instead of 4 | `gradient_accumulation_steps` |
+| ~100 steps per image (~1,700) | 500 steps | ≈ 30 passes over 17 images; T4 time | `--steps` |
+| Full ablation (7+ runs) | 2 optional runs (rank 8, no prior) | each run = one more training | notebook 02 part B |
+| 10 prompts × 4 images | 5 prompts × 2 seeds ("quick") | 160 instead of 640 images | `--full` |
+| ControlNet depth + Canny | Canny only | depth adds a second ControlNet + depth model (memory/time on a T4) | future work |
+| Real-ESRGAN upscaling | not done | optional in the roadmap | future work |
+| `/train` endpoint | not done | optional in the roadmap | future work |
+
+## Phase 2 — Baseline (code ready, GPU run pending)
+
+`src/generate/dreambooth.py::generate_baseline`: plain SDXL with the product described in words
+("a teal and white drip-glaze ceramic flower vase"), and approach B (cut-out + inpainting) as the
+second baseline. Same prompts and seeds as every approach (`data/prompts/eval_prompts.yaml`).
+This is the number fine-tuning must beat on DINO.
+
+## Phase 3 — DreamBooth LoRA training (code ready, GPU run pending)
+
+- `src/train/train_lora.py` wraps the official diffusers script, **downloaded at tag v0.43.0**
+  to match the pinned diffusers (its arguments change between versions).
+- Only PNGs are staged into the instance folder: the script opens every file there as an
+  image, so caption `.txt` files would crash it (checked in the script source).
+- All captions of a product are identical, so one `--instance_prompt` is used.
+- Memory savers: fp16, gradient checkpointing (recompute activations in the backward pass
+  instead of storing them), 8-bit Adam (optimizer state in 8 bits), batch 1, fp16-fix VAE.
+- **LoRA**: instead of updating a weight matrix W (d×d), learn W + B·A with A (r×d), B (d×r),
+  r = 16 → about 2·r·d instead of d² trainable numbers per layer, a few MB in total. That is
+  why it fits on a T4 and the result is a small file that can be swapped per request.
+- **Prior preservation**: class images in each batch with their own loss term (weight 1.0) keep
+  "vase" general while "sks vase" becomes ours.
+- Checkpoints every 100 steps to Drive, `--resume_from_checkpoint latest`, so Colab
+  disconnects only lose minutes. Every run is logged to MLflow (params + training minutes).
+- `push_lora_to_hub` uploads each LoRA with a model card (base model, trigger words, data
+  source, licence).
+
+## Phase 4 — Three approaches (code ready, GPU run pending)
+
+`src/generate/engine.py` keeps **one** SDXL in GPU memory; the inpainting and ControlNet pipelines
+are built with `from_pipe`, sharing the same UNet/VAE/text encoders (a second SDXL copy would not
+fit in 16 GB). LoRAs are loaded/unloaded per product.
+
+- **A** (`dreambooth.py`): LoRA + prompt "… sks vase …". Natural, but the product is redrawn.
+- **B** (`inpaint.py`): real cut-out on a canvas, inverted mask, SDXL inpainting paints the
+  background, then exact product pixels are pasted back (the VAE round-trip slightly alters even
+  unmasked pixels).
+- **C** (`hybrid.py`): Canny edges of the placed real product → ControlNet keeps shape and
+  position while the LoRA makes it look like the product and lights it in the scene → colour
+  match (30% Reinhard mean/std transfer toward the generated product) → paste real pixels back
+  with a feathered mask (3 px erode, 4 px blur) → shadows/reflections stay generated.
+- Checked on CPU with the real clock cut-out: Canny keeps "De PARIS" and "1965", the mask is
+  clean, paste-back + contact shadow look right.
+
+## Phase 5 — Evaluation (code ready, GPU run pending)
+
+`src/evaluation/metrics.py` + `evaluate.py`: DINO (DINOv2-small CLS token) and CLIP-I against
+the 3 holdout photos, CLIP-T against the prompt with "sks" removed, LPIPS diversity between
+seeds, seconds per image from the generation manifest. Writes `reports/metrics.csv`,
+`summary.json`, `results.md` (tables generated from the JSON, never typed) and
+`reports/grids/<product>.jpg`; logs to MLflow. `human_eval.py` builds 30 blind, randomised pairs
+and computes win rates from the form answers.
+
+Why both DINO and CLIP-I: CLIP is trained to match images to text, so it rewards "any teal vase";
+DINO is self-supervised to separate individual images, so it drops when the pattern or shape
+changes. DINO is the main fidelity metric (as in the DreamBooth paper).
+
+## Phase 6 — Post-processing (done, tested)
+
+`src/generate/postprocess.py`:
+- **Invisible watermark** written from scratch (no torch/onnx dependency): 32-bit message
+  "AIPG" in the sign of DCT coefficient (3, 2) of every 8×8 brightness block, read back by
+  majority vote. Measured on a real 1024² composite: 100% of bits recovered after JPEG
+  quality 85; an unmarked image matches 56% (chance) → not detected. Mean pixel change < 3/255.
+- PNG metadata: `ai_generated=true`, generator, notice, seed, prompt.
+- Soft contact shadow under the product (for B's floating look); colour matching in C.
+
+## Phase 7 — API, demo, Docker (code ready + tested; GPU latency pending)
+
+- FastAPI (`src/api/main.py`): `/health`, `/products`, `/generate`, `/jobs/generate` +
+  `/jobs/{id}` (background job, one GPU worker), `/remove-background`. Model loaded once at
+  start-up (lifespan). Pydantic validation (≤ 4 images, prompt ≤ 300 chars, known approach),
+  415/413/400 for bad uploads, 404 for unknown products.
+- Prompt filter (`safety.py`): whole-word list for people, violence, adult content ("hands"
+  blocked, "handle" allowed).
+- Gradio (`app/gradio_app.py`): gallery mode (CPU, pre-generated results, A/B/C comparison,
+  results table) and live mode (GPU).
+- Dockerfile: CUDA 12.8 runtime, torch 2.16 cu128, weights downloaded at start-up (not baked in).
+  Docker is not installed on the laptop, so the image is **not built or run yet**.
+
+## Phase 8 — Deploy (code ready, run pending)
+
+`src/deploy/space.py` builds a gallery (first seed of every approach/product/prompt, 512 px JPEG,
+plus a real holdout photo and results.md) and uploads it with the Gradio app to a **free CPU
+Hugging Face Space**. Live generation: Colab with a temporary public Gradio link.
+
+Tests: 117 CPU tests (was 60) — compose, watermark, metadata, shadow, prompt filter, API with a
+fake service, metrics maths, report generation, human-eval scoring, training arguments, prompt
+library, gallery build.

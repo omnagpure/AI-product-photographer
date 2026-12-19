@@ -3,10 +3,10 @@
 PRODUCT ?=
 PY ?= python
 
-.PHONY: help install install-dev smoke prepare data-card class-images train generate evaluate api demo test lint format docker
+.PHONY: help install install-dev smoke prepare data-card class-images train generate evaluate api demo deploy test lint format docker
 
 help:
-	@echo "install | install-dev | smoke | prepare | data-card | class-images | train | generate | evaluate | api | demo | test | lint | format | docker"
+	@echo "install | install-dev | smoke | prepare | data-card | class-images | train | generate | evaluate | api | demo | deploy | test | lint | format | docker"
 
 install:            ## full ML stack (torch must already be installed: Colab / Docker)
 	$(PY) -m pip install -r requirements.txt
@@ -28,23 +28,26 @@ data-card:          ## rebuild data/DATA_CARD.md from reports/data/*.json
 class-images:       ## Phase 1: prior-preservation images with plain SDXL (GPU)
 	$(PY) -m src.data.class_images --product $(PRODUCT)
 
-train:
-	@echo "Added in Phase 3 (LoRA training). PRODUCT=$(PRODUCT)"
+train:              ## Phase 3: DreamBooth LoRA (GPU) -> outputs/loras/$(PRODUCT)
+	$(PY) -m src.train.train_lora --product $(PRODUCT) --steps 500 --final
 
-generate:
-	@echo "Added in Phase 2/4 (generation). PRODUCT=$(PRODUCT)"
+generate:           ## Phases 2+4: baseline + A/B/C images (GPU); PRODUCT=all for every product
+	$(PY) -m src.generate.run --product $(or $(PRODUCT),all)
 
-evaluate:
-	@echo "Added in Phase 5 (evaluation)."
+evaluate:           ## Phase 5: metrics, grids, reports/results.md
+	$(PY) -m src.evaluation.evaluate
 
-api:
-	@echo "Added in Phase 7 (FastAPI)."
+api:                ## Phase 7: FastAPI on :8000 (GPU)
+	$(PY) -m uvicorn src.api.main:app --host 0.0.0.0 --port 8000
 
-demo:
-	@echo "Added in Phase 7 (Gradio demo)."
+demo:               ## Phase 7: Gradio demo (gallery on CPU, live generation on GPU)
+	$(PY) app/gradio_app.py
 
-docker:
-	@echo "Added in Phase 7 (CUDA Dockerfile)."
+deploy:             ## Phase 8: gallery Space on Hugging Face (HF_USER=<name>)
+	$(PY) -m src.deploy.space --user $(HF_USER)
+
+docker:             ## Phase 7: build the CUDA image
+	docker build -t ai-product-photographer .
 
 test:
 	$(PY) -m pytest -m "not gpu" -q

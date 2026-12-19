@@ -1,0 +1,40 @@
+# Fixed evaluation prompts: the same prompts and seeds for every approach and run.
+# {subject} is filled per approach:
+#   baseline (no fine-tuning): the product's text description, e.g. "a teal and white ... vase"
+#   A (DreamBooth) and C (hybrid): "sks vase"
+#   B (inpainting): "a vase" (the real cut-out supplies the identity)
+# "quick" marks the 5 prompts used in the time-limited run (--quick); all 10 = full roadmap run.
+seeds: [42, 43, 44, 45]
+quick_seeds: [42, 43]
+prompts:
+  - id: studio_white
+    quick: true
+    text: "product photo of {subject} on a seamless white background, soft studio lighting, catalogue shot"
+  - id: marble_morning
+    quick: true
+    text: "product photo of {subject} on a marble table, morning sunlight, minimal style"
+  - id: kitchen
+    quick: false
+    text: "lifestyle photo of {subject} on a kitchen counter, warm natural light, shallow depth of field"
+  - id: desk
+    quick: true
+    text: "lifestyle photo of {subject} on a wooden desk next to a laptop and a plant, daylight"
+  - id: outdoor
+    quick: false
+    text: "photo of {subject} on a stone ledge outdoors, garden in the background, golden hour"
+  - id: diwali
+    quick: true
+    text: "festive Diwali product photo of {subject} surrounded by glowing diyas and marigold flowers"
+  - id: flat_lay
+    quick: false
+    text: "flat lay product photo of {subject} on a pastel background with decorative props, top light"
+  - id: close_up
+    quick: false
+    text: "close-up macro product photo of {subject}, detailed texture, dark moody background"
+  - id: living_room
+    quick: true
+    text: "photo of {subject} on a coffee table in a bright modern living room, interior design magazine"
+  - id: shelf
+    quick: false
+    text: "photo of {subject} on a minimalist wall shelf with books, scandinavian style, soft light"
+negative: "blurry, low quality, distorted, deformed, watermark, text artifacts, people, person, hands"

@@ -62,6 +62,17 @@ SDXL_VAE_FP16_ID = "madebyollin/sdxl-vae-fp16-fix"
 SD15_FALLBACK_ID = "stable-diffusion-v1-5/stable-diffusion-v1-5"
 
 
+# Approach C layout control (Phase 4): ControlNet trained on Canny edges for SDXL.
+CONTROLNET_CANNY_ID = "diffusers/controlnet-canny-sdxl-1.0"
+# Evaluation models (Phase 5).
+CLIP_MODEL_ID = "openai/clip-vit-base-patch32"
+DINO_MODEL_ID = "facebook/dinov2-small"
+
+# Hugging Face Hub repo for LoRA weights: <HF_USER>/ai-product-photographer-<product>-lora
+HF_LORA_REPO_TEMPLATE = "{user}/ai-product-photographer-{product}-lora"
+LORA_DIR = OUTPUT_DIR / "loras"  # <product>/pytorch_lora_weights.safetensors
+GENERATED_DIR = OUTPUT_DIR / "generated"  # <approach>/<product>/<prompt>_<seed>.png
+
 # Captioning model (Phase 1). BLIP is built into transformers (no remote code).
 CAPTION_MODEL_ID = "Salesforce/blip-image-captioning-base"
 # rembg model name: U^2-Net, general purpose salient-object segmentation.
@@ -111,7 +122,7 @@ class TrainingSettings:
     lr_scheduler: str = "constant"
     lr_warmup_steps: int = 0
     train_batch_size: int = 1
-    gradient_accumulation_steps: int = 4
+    gradient_accumulation_steps: int = 1  # roadmap: 4; 1 = 4x fewer passes per step (time budget)
     steps_per_image: int = 100  # ~100 steps per training image
     mixed_precision: str = "fp16"
     gradient_checkpointing: bool = True
