@@ -1,7 +1,7 @@
 # Light CPU-only set for CI and local tests (no torch / diffusers needed:
 # GPU code is imported lazily and tests use fake pipelines).
 pillow==13.0.0
-numpy==2.5.5
+numpy==2.4.6
 pyyaml==6.0.5
 python-dotenv==1.2.4
 pytest==9.2.0

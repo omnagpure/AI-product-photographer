@@ -33,7 +33,11 @@
 
 **Issues hit on the first Colab run (and fixes)**
 
-- Colab now runs **Python 3.13**; CI uses 3.12 (numpy 2.5 needs >= 3.12).
+- Colab now runs **Python 3.13**; CI uses 3.12.
+- numpy pinned to **2.4.6** (not 2.5.x): Colab's preinstalled `numba` requires numpy < 2.5.
+- pip warns that Colab's preinstalled `datasets` wants `huggingface-hub<2.0`. We need >= 2.4
+  (required by transformers 5.27) and do not use `datasets`, so this warning is expected and harmless.
+- "Disabling torchao" message: torchao is only for optional quantization, which we do not use.
 - diffusers 0.43 removed `pipe.enable_vae_slicing()` → now `pipe.vae.enable_slicing()`
   (wrapped in `enable_vae_slicing()` so either API works), and renamed `torch_dtype` → `dtype`.
   Lesson: pinning exact versions makes such breaks show up once, at setup, not randomly later.
