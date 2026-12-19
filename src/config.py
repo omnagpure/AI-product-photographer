@@ -20,8 +20,11 @@ import numpy as np
 # Repo root = two levels up from this file (src/config.py -> repo/).
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT_DIR / "data"
-PRODUCTS_DIR = DATA_DIR / "products"
-CLASS_IMAGES_DIR = DATA_DIR / "class_images"
+# Photos are git-ignored, so on Colab they live on Google Drive: the notebook
+# points APP_PRODUCTS_DIR / APP_CLASS_IMAGES_DIR there.
+PRODUCTS_DIR = Path(os.environ.get("APP_PRODUCTS_DIR", DATA_DIR / "products"))
+CLASS_IMAGES_DIR = Path(os.environ.get("APP_CLASS_IMAGES_DIR", DATA_DIR / "class_images"))
+PRODUCTS_FILE = DATA_DIR / "products.yaml"  # product name -> class noun + description
 PROMPTS_FILE = DATA_DIR / "prompts" / "eval_prompts.yaml"
 REPORTS_DIR = ROOT_DIR / "reports"
 GRIDS_DIR = REPORTS_DIR / "grids"
@@ -31,10 +34,21 @@ GRIDS_DIR = REPORTS_DIR / "grids"
 OUTPUT_DIR = Path(os.environ.get("APP_OUTPUT_DIR", ROOT_DIR / "outputs"))
 
 
-def product_dirs(product: str) -> dict[str, Path]:
-    """Return the standard sub-folders for one product (raw, cutout, train, holdout)."""
-    base = PRODUCTS_DIR / product
+def product_dirs(product: str, products_dir: Path | None = None) -> dict[str, Path]:
+    """Return the standard sub-folders for one product (raw, cutout, train, holdout).
+
+    `products_dir` defaults to PRODUCTS_DIR at call time (so env changes are honoured).
+    """
+    base = Path(products_dir or os.environ.get("APP_PRODUCTS_DIR", PRODUCTS_DIR)) / product
     return {name: base / name for name in ("raw", "cutout", "train", "holdout")}
+
+
+def load_products(path: Path = PRODUCTS_FILE) -> dict[str, dict]:
+    """Read data/products.yaml: {name: {class_noun, description, difficulty}}."""
+    import yaml
+
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)["products"]
 
 
 # ---------------------------------------------------------------------------
@@ -46,6 +60,25 @@ SDXL_BASE_ID = "stabilityai/stable-diffusion-xl-base-1.0"
 SDXL_VAE_FP16_ID = "madebyollin/sdxl-vae-fp16-fix"
 # Fallback if SDXL does not fit in Colab memory.
 SD15_FALLBACK_ID = "stable-diffusion-v1-5/stable-diffusion-v1-5"
+
+
+# Captioning model (Phase 1). BLIP is built into transformers (no remote code).
+CAPTION_MODEL_ID = "Salesforce/blip-image-captioning-base"
+# rembg model name: U^2-Net, general purpose salient-object segmentation.
+REMBG_MODEL = "u2net"
+
+
+@dataclass
+class DataPrepSettings:
+    """Phase 1 data preparation settings."""
+
+    size: int = 1024  # SDXL native resolution
+    blur_threshold: float = 100.0  # variance of Laplacian below this = blurry
+    blur_check_size: int = 512  # measure blur at a fixed size so the threshold is comparable
+    dedupe_max_distance: int = 5  # dHash bits that may differ and still count as duplicate
+    num_holdout: int = 3
+    seed: int = 42
+    min_train_images: int = 12
 
 
 # ---------------------------------------------------------------------------
@@ -83,7 +116,7 @@ class TrainingSettings:
     use_8bit_adam: bool = True
     with_prior_preservation: bool = True
     prior_loss_weight: float = 1.0
-    num_class_images: int = 150
+    num_class_images: int = 100  # roadmap 100-200; 100 x ~28 s = ~47 min on a T4
     train_text_encoder: bool = False
     seed: int = DEFAULT_SEED
     identifier_token: str = "sks"  # rare token that comes to mean "this product"

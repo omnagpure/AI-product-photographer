@@ -1,0 +1,10 @@
+# One entry per product. The folder name under data/products/ must match the key.
+# class_noun: the generic word used with the identifier ("a photo of sks <class_noun>")
+#             and for prior-preservation class images ("a photo of a <class_noun>").
+# description: plain-text description, used for the Phase 2 baseline (no fine-tuning).
+# EDIT THIS to match the products you actually photograph.
+products:
+  bottle:
+    class_noun: bottle
+    description: a stainless steel water bottle
+    difficulty: simple shape, plain colour

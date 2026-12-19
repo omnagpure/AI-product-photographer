@@ -1,7 +1,7 @@
 # Pinned ML stack (PyPI versions checked 2026-12-19).
 # torch is NOT listed: Colab ships a CUDA build of torch, and the Docker image (Phase 7)
 # pins its own CUDA torch. Reinstalling torch on Colab often breaks its CUDA setup.
-# Packages for later phases (rembg, open_clip, mlflow, fastapi, gradio...) are added
+# Packages for later phases (open_clip, mlflow, fastapi, gradio...) are added
 # in the phase that first needs them, so Colab installs stay small and fast.
 diffusers==0.43.0
 transformers==5.27.1
@@ -14,3 +14,8 @@ pillow==13.0.0
 numpy==2.4.6  # <2.5 so Colab's preinstalled numba keeps working
 pyyaml==6.0.5
 python-dotenv==1.2.4
+
+# Phase 1: data prep
+rembg[cpu]==2.0.93      # 2.0.94 needs numpy>=2.5.5 (conflicts with Colab's numba)
+onnxruntime==1.32.0     # runs the U^2-Net background-removal model
+pillow-heif==1.9.0      # opens iPhone HEIC photos

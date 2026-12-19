@@ -55,3 +55,50 @@ The 28 s/image is inside the roadmap's expected 20–40 s range for a T4. One im
 a single measurement, not an average. Image saved on Drive (not in git).
 
 **Status**: Phase 0 done — CI green on GitHub and SDXL generates an image on Colab.
+
+## Phase 1 — Photos and data prep
+
+**What was built**
+
+| Step | Code | What it does |
+|---|---|---|
+| Preprocess | `src/data/preprocess.py` | EXIF-rotate, centre-crop, resize to 1024², drop blurry (variance of Laplacian), drop near-duplicates (dHash), fixed-seed 3-photo holdout |
+| Background removal | `src/data/remove_bg.py` | rembg U²-Net → RGBA cut-out + binary mask (+ mask coverage to spot failures) |
+| Captions | `src/data/caption.py` | BLIP caption → `a photo of sks <class> <scene>`; never overwrites hand edits; validates the token |
+| Class images | `src/data/class_images.py` | 100 × "a photo of a <class>" from plain SDXL, one seed each, resumable (GPU / Colab) |
+| Orchestration | `src/data/prepare.py`, `make prepare PRODUCT=x` | runs all CPU steps, writes `reports/data/<product>.json` |
+| Data card | `src/data/data_card.py`, `make data-card` | builds `data/DATA_CARD.md` from the JSON reports (no hand-typed numbers) |
+| Product list | `data/products.yaml` | name → class noun, description, difficulty |
+
+32 new CPU tests (47 total), using synthetic images and fake segmenter/captioner.
+
+**Why these choices**
+
+- **1024×1024 centre crop**: SDXL was trained at 1024²; training at its native size gives the
+  best quality. Phone photos usually have the product centred, so a centre crop keeps it.
+- **Variance of Laplacian**: the Laplacian is a second-derivative (edge) filter. Sharp photos have
+  strong, varied edges → high variance; blur removes edges → low variance. Measured at a fixed
+  512² so one threshold (default 100) works for every phone. All scores are saved, so the
+  threshold is tuned on real data rather than guessed.
+- **dHash for duplicates**: shrink to 9×8 grey and compare neighbouring pixels → 64 bits. Robust
+  to small exposure/compression changes; Hamming distance ≤ 5 = near-duplicate. Duplicates add
+  no new views and push the model to memorise one pose; the sharpest copy is kept.
+- **Holdout chosen with a fixed seed** before training, never seen by training → Phase 5
+  fidelity is measured on views the LoRA did not memorise.
+- **Binary masks**: U²-Net gives soft alpha at edges; masks for inpainting/paste-back must be
+  0/255, so alpha is thresholded at 128. Coverage near 0 or near 1 flags a failed cut-out.
+- **Caption format `a photo of sks bottle on a wooden desk`**: "sks" is a rare token, so the LoRA
+  can give it a new meaning (this product) without overwriting a common word. The class noun
+  ties it to what the model already knows about bottles. Scene words in the caption soak up the
+  background, so the table does not get baked into "sks bottle".
+- **BLIP over Florence-2**: both permissively licensed; BLIP is native in `transformers` (no
+  remote code to trust/break). Beam search (3 beams) makes captions deterministic.
+- **Prior preservation class images**: training on ~15 photos of one bottle can make every
+  "bottle" look like ours (language drift). A second loss on generic bottle images keeps the class
+  general. 100 images (roadmap: 100–200) because each costs ~28 s on a T4 (measured in Phase 0):
+  100 ≈ 47 min per class. One seed per image + skip-existing = survives Colab disconnects.
+- **Prep runs on the laptop (CPU)**: rembg and BLIP-base are fast enough on CPU for ~20 photos;
+  only class-image generation needs the GPU.
+- **rembg pinned to 2.0.93**: 2.0.94 requires numpy ≥ 2.5.5, which conflicts with Colab's numba.
+
+**Measured numbers**: _from `reports/data/*.json` once real photos are prepared — none yet._
