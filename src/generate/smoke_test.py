@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import platform
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.config import OUTPUT_DIR, SDXL_BASE_ID, GenerationSettings, seed_everything
 from src.generate.pipeline import generate, load_sdxl_pipeline
@@ -42,7 +42,7 @@ def main() -> dict:
 
     report = {
         "phase": 0,
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "model_id": SDXL_BASE_ID,
         "gpu": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
