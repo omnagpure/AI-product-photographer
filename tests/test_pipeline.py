@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from PIL import Image
 
 from src.config import GenerationSettings
-from src.generate.pipeline import GenerationResult, generate
+from src.generate.pipeline import GenerationResult, enable_vae_slicing, generate
 
 
 class FakePipeline:
@@ -57,3 +57,18 @@ def test_generate_records_settings_and_timing():
 def test_no_gpu_memory_reported_on_cpu():
     _, result = _run()
     assert result.peak_gpu_memory_gb is None
+
+
+def test_vae_slicing_uses_new_vae_api():
+    # diffusers >= 0.43: slicing is enabled on pipe.vae, not on the pipeline.
+    calls = []
+    vae = SimpleNamespace(enable_slicing=lambda: calls.append("vae"))
+    enable_vae_slicing(SimpleNamespace(vae=vae))
+    assert calls == ["vae"]
+
+
+def test_vae_slicing_falls_back_to_old_pipeline_api():
+    calls = []
+    pipe = SimpleNamespace(vae=SimpleNamespace(), enable_vae_slicing=lambda: calls.append("pipe"))
+    enable_vae_slicing(pipe)
+    assert calls == ["pipe"]

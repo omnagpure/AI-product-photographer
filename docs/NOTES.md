@@ -13,7 +13,7 @@
   on a Colab T4, generate one seeded image, save image + `smoke_report.json` to Google Drive.
 - Tooling: pinned `requirements.txt` (GPU stack) and `requirements-dev.txt` (CPU-only CI set),
   `pyproject.toml` (ruff, black, pytest), pre-commit, GitHub Actions CI, Makefile.
-- 13 CPU-only tests (config, seeding, secret check, generation wrapper with a fake pipeline).
+- 15 CPU-only tests (config, seeding, secret check, generation wrapper with a fake pipeline).
 
 **Why these choices**
 
@@ -30,5 +30,12 @@
   so the same prompt + settings + seed reproduce the same image (on the same GPU/software).
 - **Large files**: `.gitignore` + pre-commit `check-added-large-files` keep weights and images out
   of git; outputs go to `APP_OUTPUT_DIR` (Google Drive on Colab).
+
+**Issues hit on the first Colab run (and fixes)**
+
+- Colab now runs **Python 3.13**; CI uses 3.12 (numpy 2.5 needs >= 3.12).
+- diffusers 0.43 removed `pipe.enable_vae_slicing()` → now `pipe.vae.enable_slicing()`
+  (wrapped in `enable_vae_slicing()` so either API works), and renamed `torch_dtype` → `dtype`.
+  Lesson: pinning exact versions makes such breaks show up once, at setup, not randomly later.
 
 **Measured numbers**: _filled in from `reports/phase0_smoke.json` after the Colab run — none yet._

@@ -40,19 +40,33 @@ def load_sdxl_pipeline(model_id: str = SDXL_BASE_ID, device: str = "cuda"):
     from diffusers import AutoencoderKL, StableDiffusionXLPipeline
 
     token = get_hf_token()
-    vae = AutoencoderKL.from_pretrained(SDXL_VAE_FP16_ID, torch_dtype=torch.float16, token=token)
+    # diffusers >= 0.43 names the precision argument `dtype` (was `torch_dtype`).
+    vae = AutoencoderKL.from_pretrained(SDXL_VAE_FP16_ID, dtype=torch.float16, token=token)
     pipe = StableDiffusionXLPipeline.from_pretrained(
         model_id,
         vae=vae,
-        torch_dtype=torch.float16,
+        dtype=torch.float16,
         variant="fp16",  # download the fp16 weight files (half the size)
         use_safetensors=True,
         token=token,
     )
     pipe = pipe.to(device)
-    # Slicing the VAE decode keeps peak memory lower when decoding 1024px images.
-    pipe.enable_vae_slicing()
+    enable_vae_slicing(pipe)
     return pipe
+
+
+def enable_vae_slicing(pipe) -> None:
+    """Decode latents one image at a time to lower peak memory at 1024px.
+
+    diffusers 0.43 removed `pipe.enable_vae_slicing()`; slicing now lives on the
+    VAE itself (`pipe.vae.enable_slicing()`). Support both so a version change
+    does not break loading.
+    """
+    vae = getattr(pipe, "vae", None)
+    if vae is not None and hasattr(vae, "enable_slicing"):
+        vae.enable_slicing()
+    elif hasattr(pipe, "enable_vae_slicing"):
+        pipe.enable_vae_slicing()
 
 
 def _make_generator(seed: int, device: str):
