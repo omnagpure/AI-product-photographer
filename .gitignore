@@ -1,0 +1,34 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Large files: never in git (models, LoRAs, images, runs)
+outputs/
+mlruns/
+*.safetensors
+*.ckpt
+*.bin
+*.pt
+data/products/*/raw/
+data/products/*/cutout/
+data/products/*/train/
+data/products/*/holdout/
+data/class_images/*
+!data/class_images/.gitkeep
+reports/grids/*
+!reports/grids/.gitkeep
+
+# Notebooks / editors / OS
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

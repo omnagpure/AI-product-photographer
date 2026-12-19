@@ -1,0 +1,26 @@
+[project]
+name = "ai-product-photographer"
+version = "0.1.0"
+description = "Turn phone photos of a product into studio marketing images with SDXL + DreamBooth LoRA."
+requires-python = ">=3.10"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F = pyflakes + pycodestyle errors, I = import sorting, B = bugbear, UP = pyupgrade
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["gpu: needs a CUDA GPU (skipped in CI)"]
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks import inside the cell that needs them (e.g. after drive.mount), on purpose.
+"*.ipynb" = ["E402", "I001", "E501"]
