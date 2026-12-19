@@ -131,7 +131,7 @@ def build_args(
 def train_product(
     product: str, t: TrainingSettings, max_steps: int, run_name: str | None = None
 ) -> dict:
-    info = load_products()[product]
+    info = load_products(include_benchmark=True)[product]
     dirs = product_dirs(product)
     run_name = run_name or f"{product}_r{t.lora_rank}_s{max_steps}" + (
         "_prior" if t.with_prior_preservation else "_noprior"
@@ -177,7 +177,7 @@ def push_lora_to_hub(product: str, folder: Path, user: str) -> str:
     repo = HF_LORA_REPO_TEMPLATE.format(user=user, product=product)
     api = HfApi(token=get_hf_token())
     api.create_repo(repo, exist_ok=True)
-    info = load_products()[product]
+    info = load_products(include_benchmark=True)[product]
     card = folder / "README.md"
     card.write_text(
         f"---\nbase_model: {SDXL_BASE_ID}\nlicense: openrail++\ntags: [lora, dreambooth, sdxl]\n"

@@ -1,0 +1,74 @@
+{
+  "product": "db_teapot",
+  "class_noun": "teapot",
+  "identifier": "sks teapot",
+  "timestamp_utc": "2026-12-19T13:07:22+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 0,
+    "seed": 42,
+    "min_train_images": 4,
+    "crop_mode": "center"
+  },
+  "preprocess": {
+    "raw_count": 5,
+    "blurry": {
+      "db_teapot_03.jpg": 64.4
+    },
+    "blur_cutoff": 103.3,
+    "duplicates": [],
+    "train": [
+      "db_teapot_00.png",
+      "db_teapot_01.png",
+      "db_teapot_02.png",
+      "db_teapot_04.png"
+    ],
+    "holdout": [],
+    "sharpness": {
+      "db_teapot_00.jpg": 143.4,
+      "db_teapot_01.jpg": 224.7,
+      "db_teapot_02.jpg": 677.4,
+      "db_teapot_03.jpg": 64.4,
+      "db_teapot_04.jpg": 206.7
+    }
+  },
+  "cutout_mask_coverage": {
+    "db_teapot_00.png": 0.279,
+    "db_teapot_01.png": 0.042,
+    "db_teapot_02.png": 0.315,
+    "db_teapot_04.png": 0.062
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "db_teapot_00.png": {
+      "raw": "a tea pot sitting on top of a wooden table",
+      "caption": "a photo of sks teapot"
+    },
+    "db_teapot_01.png": {
+      "raw": "a tea pot and a cup on a wooden table",
+      "caption": "a photo of sks teapot"
+    },
+    "db_teapot_02.png": {
+      "raw": "a cup of tea next to a teapot",
+      "caption": "a photo of sks teapot"
+    },
+    "db_teapot_04.png": {
+      "raw": "a teapot and a cup on a wooden table",
+      "caption": "a photo of sks teapot"
+    }
+  },
+  "caption_scene_override": "",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 4,
+    "holdout_images": 0,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

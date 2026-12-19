@@ -297,6 +297,50 @@ changes. DINO is the main fidelity metric (as in the DreamBooth paper).
 plus a real holdout photo and results.md) and uploads it with the Gradio app to a **free CPU
 Hugging Face Space**. Live generation: Colab with a temporary public Gradio link.
 
-Tests: 119 CPU tests (was 60) — compose, watermark, metadata, shadow, prompt filter, API with a
+Tests: 119 CPU tests (was 60) at that point — compose, watermark, metadata, shadow, prompt filter, API with a
 fake service, metrics maths, report generation, human-eval scoring, training arguments, prompt
 library, gallery build.
+
+## Extras added on 2026-12-19 (CPU-tested; GPU runs pending)
+
+### DreamBooth benchmark (roadmap: "use a public benchmark so results can be compared")
+
+- `data/benchmark.yaml`: 3 subjects from Google's DreamBooth dataset: `db_can` (blue
+  "TRANSATLANTIC IPA" beer can: text), `db_clock` (yellow alarm clock: numerals), `db_teapot`
+  (brown clay teapot: texture). Kept in a separate file so the API, demo and "all products" loops
+  never see them; commands given `--product db_can` find them (`load_products(include_benchmark=True)`).
+- `src/data/dreambooth_bench.py` downloads the photos from the original GitHub repo (not
+  re-hosted), writes SOURCE.md with the attribution.
+- **Paper protocol**: all 4-6 photos are used for training *and* as the comparison set (no
+  holdout, too few photos); the paper's 25 object prompts (`data/prompts/dreambooth_benchmark.yaml`,
+  10 in the quick run); approach A only. Its scores go in a separate table, because the main
+  products are scored against unseen holdout photos (harder, fairer).
+- Honest caveat in the report: the paper used DINO ViT-S/16 and Imagen / SD 1.4; we use
+  DINOv2-small and SDXL, so compare trends, not exact numbers.
+- Prepared on CPU: can 6/6 photos, clock 6/6, teapot 4/5 (one dropped as blurry by the relative
+  blur check, a shallow depth-of-field shot). BLIP's scene words were wrong ("next to a can of
+  beer") or mentioned people ("in their hand"), so captions are plain: `a photo of sks can`.
+- I first guessed the descriptions ("shiny metal teapot") and only corrected them after looking
+  at the photos: always look at the data.
+
+### Text legibility (roadmap optional metric)
+
+`src/evaluation/text_legibility.py`: OCR (RapidOCR, Apache-2.0, onnxruntime, CPU) on each
+generated image of a product with known printed text (`expected_text`: clock "De PARIS 1965",
+can "TRANSATLANTIC IPA"); score = share of expected words read back (80% string similarity per
+word, so one misread letter is OK but a garbled word is not). Real-photo reference (measured):
+**1.000** on all 3 clock holdout photos and all 6 can photos, ~2 s/image on CPU. Diffusion
+models often garble small text, so this is where A (redrawn) vs C (real pixels pasted back)
+should differ most.
+
+### GPU tests (roadmap testing plan)
+
+`tests/test_gpu_reproducibility.py` (marked `gpu`, skipped in CI and without CUDA): same seed
+gives the same image (mean pixel difference < 1, since CUDA kernels are not always bit-exact),
+different seeds differ, watermark detected on a real generation. Run in notebook 03 cell 12.
+
+### Other
+
+- Pre-commit hook installed locally (ruff, black, large-file and private-key checks run on
+  every commit).
+- Tests: 130 CPU tests + 3 GPU tests.

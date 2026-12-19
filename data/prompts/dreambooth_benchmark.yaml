@@ -1,0 +1,81 @@
+# The 25 object prompts of the DreamBooth paper (google/dreambooth prompts_and_classes.txt),
+# with {0} {1} -> {subject}. "quick" = 10 of them for the time-limited run.
+seeds: [42, 43, 44, 45]
+quick_seeds: [42, 43]
+prompts:
+  - id: db00
+    quick: true
+    text: "a {subject} in the jungle"
+  - id: db01
+    quick: true
+    text: "a {subject} in the snow"
+  - id: db02
+    quick: true
+    text: "a {subject} on the beach"
+  - id: db03
+    quick: false
+    text: "a {subject} on a cobblestone street"
+  - id: db04
+    quick: false
+    text: "a {subject} on top of pink fabric"
+  - id: db05
+    quick: true
+    text: "a {subject} on top of a wooden floor"
+  - id: db06
+    quick: true
+    text: "a {subject} with a city in the background"
+  - id: db07
+    quick: false
+    text: "a {subject} with a mountain in the background"
+  - id: db08
+    quick: false
+    text: "a {subject} with a blue house in the background"
+  - id: db09
+    quick: false
+    text: "a {subject} on top of a purple rug in a forest"
+  - id: db10
+    quick: false
+    text: "a {subject} with a wheat field in the background"
+  - id: db11
+    quick: false
+    text: "a {subject} with a tree and autumn leaves in the background"
+  - id: db12
+    quick: false
+    text: "a {subject} with the Eiffel Tower in the background"
+  - id: db13
+    quick: true
+    text: "a {subject} floating on top of water"
+  - id: db14
+    quick: false
+    text: "a {subject} floating in an ocean of milk"
+  - id: db15
+    quick: false
+    text: "a {subject} on top of green grass with sunflowers around it"
+  - id: db16
+    quick: true
+    text: "a {subject} on top of a mirror"
+  - id: db17
+    quick: false
+    text: "a {subject} on top of the sidewalk in a crowded street"
+  - id: db18
+    quick: false
+    text: "a {subject} on top of a dirt road"
+  - id: db19
+    quick: true
+    text: "a {subject} on top of a white rug"
+  - id: db20
+    quick: true
+    text: "a red {subject}"
+  - id: db21
+    quick: false
+    text: "a purple {subject}"
+  - id: db22
+    quick: true
+    text: "a shiny {subject}"
+  - id: db23
+    quick: false
+    text: "a wet {subject}"
+  - id: db24
+    quick: false
+    text: "a cube shaped {subject}"
+negative: ""

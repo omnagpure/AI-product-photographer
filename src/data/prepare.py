@@ -133,9 +133,9 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--blur-threshold", type=float, default=DataPrepSettings.blur_threshold)
     args = ap.parse_args(argv)
 
-    products = load_products()
+    products = load_products(include_benchmark=True)
     if args.product not in products:
-        raise SystemExit(f"'{args.product}' is not in data/products.yaml")
+        raise SystemExit(f"'{args.product}' is not in data/products.yaml or data/benchmark.yaml")
     info = products[args.product]
     raw = product_dirs(args.product)["raw"]
     if info.get("source") == "abo" and not raw.exists():
@@ -144,12 +144,19 @@ def main(argv: list[str] | None = None) -> None:
 
         frames = download_product(args.product, info, raw, DATA_DIR / "cache" / "abo_spins.csv.gz")
         print(f"downloaded {len(frames)} ABO views -> {raw}")
+    if info.get("source") == "dreambooth" and not raw.exists():
+        from src.data.dreambooth_bench import download_subject
+
+        names = download_subject(args.product, info["db_subject"], raw)
+        print(f"downloaded {len(names)} DreamBooth benchmark photos -> {raw}")
     report = prepare_product(
         args.product,
         products[args.product]["class_noun"],
         settings=DataPrepSettings(
             blur_threshold=args.blur_threshold,
-            crop_mode=products[args.product].get("crop_mode", "center"),
+            crop_mode=info.get("crop_mode", "center"),
+            num_holdout=info.get("num_holdout", 3),
+            min_train_images=info.get("min_train_images", 12),
         ),
         skip_bg=args.skip_bg,
         skip_caption=args.skip_caption,

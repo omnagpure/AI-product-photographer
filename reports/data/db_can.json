@@ -1,0 +1,85 @@
+{
+  "product": "db_can",
+  "class_noun": "can",
+  "identifier": "sks can",
+  "timestamp_utc": "2026-12-19T13:06:37+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 0,
+    "seed": 42,
+    "min_train_images": 4,
+    "crop_mode": "center"
+  },
+  "preprocess": {
+    "raw_count": 6,
+    "blurry": {},
+    "blur_cutoff": 90.7,
+    "duplicates": [],
+    "train": [
+      "db_can_00.png",
+      "db_can_01.png",
+      "db_can_02.png",
+      "db_can_03.png",
+      "db_can_04.png",
+      "db_can_05.png"
+    ],
+    "holdout": [],
+    "sharpness": {
+      "db_can_00.jpg": 376.3,
+      "db_can_01.jpg": 218.2,
+      "db_can_02.jpg": 129.5,
+      "db_can_03.jpg": 140.1,
+      "db_can_04.jpg": 176.4,
+      "db_can_05.jpg": 186.4
+    }
+  },
+  "cutout_mask_coverage": {
+    "db_can_00.png": 0.224,
+    "db_can_01.png": 0.237,
+    "db_can_02.png": 0.088,
+    "db_can_03.png": 0.076,
+    "db_can_04.png": 0.22,
+    "db_can_05.png": 0.204
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "db_can_00.png": {
+      "raw": "a can of beer sitting on top of a stone block",
+      "caption": "a photo of sks can"
+    },
+    "db_can_01.png": {
+      "raw": "a can of beer sitting on top of a rock",
+      "caption": "a photo of sks can"
+    },
+    "db_can_02.png": {
+      "raw": "a can of beer sitting on top of a frozen lake",
+      "caption": "a photo of sks can"
+    },
+    "db_can_03.png": {
+      "raw": "a can of beer sitting on top of a table",
+      "caption": "a photo of sks can"
+    },
+    "db_can_04.png": {
+      "raw": "a glass of beer next to a can of beer",
+      "caption": "a photo of sks can"
+    },
+    "db_can_05.png": {
+      "raw": "a glass of beer sitting on top of a rock next to a body of water",
+      "caption": "a photo of sks can"
+    }
+  },
+  "caption_scene_override": "",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 6,
+    "holdout_images": 0,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

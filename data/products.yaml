@@ -23,6 +23,7 @@ products:
     caption_scene: on a white background
   clock:
     class_noun: clock
+    expected_text: "De PARIS 1965"  # printed on the dial: OCR legibility metric
     description: a round dark wood wall clock with gold numerals and the text "De PARIS 1965"
     difficulty: text and numbers on the product
     source: abo

@@ -77,6 +77,7 @@ def generate_all(
     quick: bool = True,
     hf_user: str | None = None,
     engine=None,
+    prompts_file: Path = PROMPTS_FILE,
 ) -> list[dict]:
     from src.generate.dreambooth import generate_baseline, generate_dreambooth
     from src.generate.engine import Engine
@@ -85,8 +86,8 @@ def generate_all(
     from src.generate.postprocess import finalize, save_with_metadata
 
     engine = engine or Engine()
-    cfg = load_prompts(quick=quick)
-    all_info = load_products()
+    cfg = load_prompts(prompts_file, quick=quick)
+    all_info = load_products(include_benchmark=True)
     token = TrainingSettings().identifier_token
     settings = GenerationSettings()
     records = []
@@ -143,7 +144,25 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--approaches", default=",".join(APPROACHES))
     ap.add_argument("--full", action="store_true", help="all 10 prompts x 4 seeds (slow)")
     ap.add_argument("--hf-user", default=None, help="load LoRAs from the Hub")
+    ap.add_argument(
+        "--benchmark",
+        action="store_true",
+        help="DreamBooth benchmark: db_* subjects, the paper's prompts, approach A",
+    )
     args = ap.parse_args(argv)
+    if args.benchmark:
+        from src.config import BENCHMARK_PROMPTS_FILE
+
+        bench = [k for k in load_products(include_benchmark=True) if k.startswith("db_")]
+        products = bench if args.product == "all" else [args.product]
+        generate_all(
+            products,
+            ["A"],
+            quick=not args.full,
+            hf_user=args.hf_user,
+            prompts_file=BENCHMARK_PROMPTS_FILE,
+        )
+        return
     products = list(load_products()) if args.product == "all" else [args.product]
     generate_all(products, args.approaches.split(","), quick=not args.full, hf_user=args.hf_user)
 

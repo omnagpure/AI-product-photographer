@@ -43,6 +43,11 @@ wait until the next day and re-run: every step resumes.
 
 ## Optional extras (if GPU time is left)
 
+- **DreamBooth benchmark** (~2 h in total): notebook 01 part C (download + class images for
+  can/teapot) → notebook 02 part C (3 LoRAs) → notebook 03 cell 3b (uncomment) → re-run cell 4.
+  `reports/results.md` gets a "DreamBooth benchmark" table.
+- **GPU tests**: notebook 03 cell 12 (same seed → same image).
+
 - Ablation (notebook 02, part B): rank 8 vs 16, prior preservation on/off, 1000 steps,
   text-encoder training. Then generate with each run and compare DINO / CLIP-T.
 - Full evaluation set: `python -m src.generate.run --product all --full` (10 prompts × 4 seeds).

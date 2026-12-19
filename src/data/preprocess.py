@@ -180,7 +180,7 @@ def split_holdout(names: list[str], num_holdout: int = 3, seed: int = 42):
     Holdout photos are never used for training; Phase 5 compares generated images
     against them to measure fidelity on views the model has not memorised.
     """
-    if len(names) <= num_holdout:
+    if len(names) <= num_holdout or not names:
         raise ValueError(f"Need more than {num_holdout} photos, got {len(names)}")
     rng = random.Random(seed)
     holdout = sorted(rng.sample(sorted(names), num_holdout))

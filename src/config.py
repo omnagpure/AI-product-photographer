@@ -25,6 +25,8 @@ DATA_DIR = ROOT_DIR / "data"
 PRODUCTS_DIR = Path(os.environ.get("APP_PRODUCTS_DIR", DATA_DIR / "products"))
 CLASS_IMAGES_DIR = Path(os.environ.get("APP_CLASS_IMAGES_DIR", DATA_DIR / "class_images"))
 PRODUCTS_FILE = DATA_DIR / "products.yaml"  # product name -> class noun + description
+BENCHMARK_FILE = DATA_DIR / "benchmark.yaml"  # DreamBooth benchmark subjects (db_*)
+BENCHMARK_PROMPTS_FILE = DATA_DIR / "prompts" / "dreambooth_benchmark.yaml"
 PROMPTS_FILE = DATA_DIR / "prompts" / "eval_prompts.yaml"
 REPORTS_DIR = ROOT_DIR / "reports"
 GRIDS_DIR = REPORTS_DIR / "grids"
@@ -43,12 +45,21 @@ def product_dirs(product: str, products_dir: Path | None = None) -> dict[str, Pa
     return {name: base / name for name in ("raw", "cutout", "train", "holdout")}
 
 
-def load_products(path: Path = PRODUCTS_FILE) -> dict[str, dict]:
-    """Read data/products.yaml: {name: {class_noun, description, difficulty}}."""
+def load_products(path: Path = PRODUCTS_FILE, include_benchmark: bool = False) -> dict[str, dict]:
+    """Read data/products.yaml: {name: {class_noun, description, difficulty}}.
+
+    include_benchmark=True also adds the DreamBooth benchmark subjects (db_*), so a
+    command given an explicit `--product db_can` finds it, while loops over "all
+    products" (notebooks, API, demo) only see the main products.
+    """
     import yaml
 
     with open(path, encoding="utf-8") as f:
-        return yaml.safe_load(f)["products"]
+        products = yaml.safe_load(f)["products"]
+    if include_benchmark and BENCHMARK_FILE.exists():
+        with open(BENCHMARK_FILE, encoding="utf-8") as f:
+            products.update(yaml.safe_load(f)["products"])
+    return products
 
 
 # ---------------------------------------------------------------------------

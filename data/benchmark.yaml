@@ -1,0 +1,37 @@
+# Google DreamBooth benchmark subjects (github.com/google/dreambooth, CC-BY-4.0 / Unsplash licence).
+# Used only to report scores in the same protocol as the DreamBooth paper (Ruiz et al., 2023):
+# train on ALL photos of a subject (4-6), evaluate against those same real photos, with the
+# paper's 25 object prompts (data/prompts/dreambooth_benchmark.yaml).
+# Keys start with "db_" so they never clash with the main products.
+products:
+  db_can:
+    class_noun: can
+    description: a blue beer can with a whale illustration and printed text
+    difficulty: text on the product (benchmark)
+    source: dreambooth
+    db_subject: can
+    expected_text: "TRANSATLANTIC IPA"
+    crop_mode: center
+    num_holdout: 0
+    caption_scene: ""  # varied real scenes; BLIP's scene guesses were wrong ("next to a can of beer")
+    min_train_images: 4
+  db_clock:
+    class_noun: clock
+    description: a small yellow alarm clock
+    difficulty: numerals (benchmark)
+    source: dreambooth
+    db_subject: clock
+    crop_mode: center
+    num_holdout: 0
+    caption_scene: ""  # varied real scenes; BLIP's scene guesses were wrong ("next to a can of beer")
+    min_train_images: 4
+  db_teapot:
+    class_noun: teapot
+    description: a small brown clay teapot
+    difficulty: matte texture, small details (benchmark)
+    source: dreambooth
+    db_subject: teapot
+    crop_mode: center
+    num_holdout: 0
+    caption_scene: ""  # varied real scenes; BLIP's scene guesses were wrong ("next to a can of beer")
+    min_train_images: 4

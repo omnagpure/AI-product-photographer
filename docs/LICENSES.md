@@ -15,6 +15,7 @@ Licences were read from the Hugging Face model metadata on the date shown.
 | `diffusers/controlnet-canny-sdxl-1.0` | Approach C layout control | OpenRAIL++ | No | 2026-12-19 | Same licence family as SDXL. |
 | `openai/clip-vit-base-patch32` | CLIP-I / CLIP-T metrics | MIT (github.com/openai/CLIP; HF card has no licence tag) | No | 2026-12-19 | |
 | `facebook/dinov2-small` | DINO fidelity metric | Apache-2.0 | No | 2026-12-19 | |
+| RapidOCR 3.10.1 (PaddleOCR models on onnxruntime) | Text legibility metric | Apache-2.0 (RapidAI/RapidOCR; PaddleOCR models Apache-2.0) | No | 2026-12-19 | Models downloaded on first use. |
 | diffusers `train_dreambooth_lora_sdxl.py` (tag v0.43.0) | LoRA training script | Apache-2.0 | — | 2026-12-19 | Downloaded at run time, not vendored. |
 
 ## Libraries with model code
@@ -30,7 +31,7 @@ Licences were read from the Hugging Face model metadata on the date shown.
 | Dataset | Licence | Checked | Notes |
 |---|---|---|---|
 | Amazon Berkeley Objects (ABO) — 360° spin images | CC BY 4.0 | 2026-12-19 | **Source of all product photos.** Attribution required: Collins et al., "ABO: Dataset and Benchmarks for Real-World 3D Object Understanding", CVPR 2022. Per-product `SOURCE.md` lists the spin id and views. Products are Amazon house brands (Stone & Beam, Rivet) with no visible logos; product names are used only to identify the source. Images are not committed to git (downloaded by `src/data/abo.py`). |
-| Google DreamBooth benchmark (github.com/google/dreambooth) | Repo: CC-BY-4.0; images: Unsplash Licence or taken by the authors (`dataset/references_and_licenses.txt`) | 2026-12-19 | Research benchmark use is allowed. Attribute the authors (Ruiz et al., 2023). Do not redistribute the photos as a dataset; download them from the original repo. Planned object subjects: `can`, `teapot`, `vase`, `shiny_sneaker`, `clock`. |
+| Google DreamBooth benchmark (github.com/google/dreambooth) | Repo: CC-BY-4.0; images: Unsplash Licence or taken by the authors (`dataset/references_and_licenses.txt`) | 2026-12-19 | Research benchmark use is allowed. Attribute the authors (Ruiz et al., 2023). Do not redistribute the photos as a dataset; download them from the original repo. Used subjects: `can`, `clock`, `teapot` (`data/benchmark.yaml`); photos are downloaded at run time and git-ignored, never committed. |
 
 ## Not used (would need checking first)
 

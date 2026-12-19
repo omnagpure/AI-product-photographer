@@ -24,13 +24,27 @@ from PIL import Image, ImageDraw
 
 from src.config import GENERATED_DIR, GRIDS_DIR, OUTPUT_DIR, REPORTS_DIR, product_dirs
 
-METRICS = ("dino", "clip_i", "clip_t", "diversity", "seconds_per_image")
+METRICS = ("dino", "clip_i", "clip_t", "diversity", "text_legibility", "seconds_per_image")
 APPROACH_NAMES = {
     "baseline": "Baseline (SDXL, text only)",
     "A": "A: DreamBooth LoRA",
     "B": "B: Cut-out + inpainting",
     "C": "C: Hybrid (LoRA + ControlNet + paste-back)",
 }
+
+
+def is_benchmark(product: str) -> bool:
+    return product.startswith("db_")
+
+
+def reference_paths(product: str) -> tuple[list[Path], str]:
+    """Real photos to compare against: the holdout set, or for DreamBooth benchmark
+    subjects (no holdout) all their photos, as in the paper's protocol."""
+    d = product_dirs(product)
+    holdout = sorted(d["holdout"].glob("*.png"))
+    if holdout:
+        return holdout, "holdout"
+    return sorted(d["train"].glob("*.png")), "all real photos (DreamBooth protocol)"
 
 
 def read_manifest(path: Path = GENERATED_DIR / "manifest.jsonl") -> list[dict]:
@@ -99,6 +113,31 @@ def results_markdown(summary: dict, products: list[str], human: dict | None = No
             fmt(summary["per_approach_product"].get(f"{a}|{p}", {}).get("dino")) for p in products
         ]
         lines.append(f"| {APPROACH_NAMES[a]} | " + " | ".join(cells) + " |")
+    legible = [
+        p
+        for p in products
+        if any(
+            summary["per_approach_product"].get(f"{a}|{p}", {}).get("text_legibility") is not None
+            for a in order
+        )
+    ]
+    if legible:
+        lines += [
+            "",
+            "## Text legibility (OCR)",
+            "",
+            'Share of the product\'s printed words (e.g. clock: "De PARIS 1965") that OCR reads '
+            "back from the generated image. 1.000 = all text legible.",
+            "",
+            "| Approach | " + " | ".join(legible) + " |",
+            "|---" * (len(legible) + 1) + "|",
+        ]
+        for a in order:
+            cells = [
+                fmt(summary["per_approach_product"].get(f"{a}|{p}", {}).get("text_legibility"))
+                for p in legible
+            ]
+            lines.append(f"| {APPROACH_NAMES[a]} | " + " | ".join(cells) + " |")
     if human:
         lines += [
             "",
@@ -110,6 +149,25 @@ def results_markdown(summary: dict, products: list[str], human: dict | None = No
         for a, w in human.items():
             lines.append(
                 f"| {APPROACH_NAMES.get(a, a)} | {w['fidelity']:.0%} | {w['listing']:.0%} |"
+            )
+    if summary.get("benchmark"):
+        b = summary["benchmark"]
+        lines += [
+            "",
+            "## DreamBooth benchmark (paper protocol)",
+            "",
+            "Approach A on Google DreamBooth subjects, the paper's object prompts, compared with "
+            "all real photos of each subject. Note: DINO here is DINOv2-small (the paper used "
+            "DINO ViT-S/16) and the base model is SDXL, so compare trends, not exact values.",
+            "",
+            "| Subject | DINO ↑ | CLIP-I ↑ | CLIP-T ↑ | Diversity ↑ |",
+            "|---|---|---|---|---|",
+        ]
+        for key, mm in sorted(b["per_approach_product"].items()):
+            subj = key.split("|", 1)[1]
+            lines.append(
+                f"| {subj} | {fmt(mm['dino'])} | {fmt(mm['clip_i'])} | {fmt(mm['clip_t'])} "
+                f"| {fmt(mm['diversity'])} |"
             )
     lines += ["", "## Grids", ""]
     lines += [f"![{p}](grids/{p}.jpg)" for p in products]
@@ -135,7 +193,7 @@ def make_grid(product: str, records: list[dict], tile: int = 256) -> Image.Image
         "RGB", (label_w + tile * (len(prompts) + 1), 24 + tile * len(approaches)), "white"
     )
     d = ImageDraw.Draw(grid)
-    holdout = sorted(product_dirs(product)["holdout"].glob("*.png"))
+    holdout = reference_paths(product)[0]
     for j, pid in enumerate(["real (holdout)"] + prompts):
         d.text((label_w + j * tile + 4, 6), pid, fill="black")
     for i, a in enumerate(approaches):
@@ -152,18 +210,30 @@ def make_grid(product: str, records: list[dict], tile: int = 256) -> Image.Image
     return grid
 
 
-def evaluate(models=None) -> dict:
+def evaluate(models=None, ocr=None) -> dict:
+    """Score every generated group. `ocr` (optional) adds text legibility for products
+    with `expected_text`; by default it is used when rapidocr is installed."""
+    from src.config import load_products
     from src.evaluation.metrics import Models, score_group
+    from src.evaluation.text_legibility import score_images
 
     models = models or Models()
+    if ocr is None:
+        try:
+            from src.evaluation.text_legibility import make_ocr
+
+            ocr = make_ocr()
+        except ImportError:
+            print("rapidocr not installed: skipping text legibility")
+    expected_text = {
+        k: v.get("expected_text") for k, v in load_products(include_benchmark=True).items()
+    }
     records = read_manifest()
     rows = []
     holdout_cache = {}
     for (approach, product, prompt_id), recs in sorted(group_records(records).items()):
         if product not in holdout_cache:
-            holdout_cache[product] = [
-                Image.open(p) for p in sorted(product_dirs(product)["holdout"].glob("*.png"))
-            ]
+            holdout_cache[product] = [Image.open(p) for p in reference_paths(product)[0]]
         imgs = [
             Image.open(GENERATED_DIR / approach / product / f"{prompt_id}_s{r['seed']}.png")
             for r in recs
@@ -177,6 +247,8 @@ def evaluate(models=None) -> dict:
             models.clip_image,
             models.dino,
         )
+        if ocr and expected_text.get(product):
+            m["text_legibility"] = score_images(imgs, expected_text[product], ocr)
         m["seconds_per_image"] = float(np.mean([r["seconds_per_image"] for r in recs]))
         rows.append(
             {
@@ -191,15 +263,22 @@ def evaluate(models=None) -> dict:
 
     REPORTS_DIR.mkdir(exist_ok=True)
     with open(REPORTS_DIR / "metrics.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        fields = list(dict.fromkeys(k for r in rows for k in r))  # union, in first-seen order
+        w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(rows)
-    summary = summarize(rows)
+    main_rows = [r for r in rows if not is_benchmark(r["product"])]
+    bench_rows = [r for r in rows if is_benchmark(r["product"])]
+    summary = (
+        summarize(main_rows) if main_rows else {"per_approach": {}, "per_approach_product": {}}
+    )
+    if bench_rows:
+        summary["benchmark"] = summarize(bench_rows)
     (REPORTS_DIR / "summary.json").write_text(json.dumps(summary, indent=2))
 
-    products = sorted({r["product"] for r in rows})
+    products = sorted({r["product"] for r in main_rows})
     GRIDS_DIR.mkdir(parents=True, exist_ok=True)
-    for p in products:
+    for p in sorted({r["product"] for r in rows}):
         make_grid(p, [r for r in records if r["product"] == p]).save(
             GRIDS_DIR / f"{p}.jpg", quality=80
         )
@@ -218,7 +297,7 @@ def evaluate(models=None) -> dict:
         for a, ms in summary["per_approach"].items():
             mlflow.log_metrics({f"{a}_{k}": v for k, v in ms.items() if v is not None})
         mlflow.log_artifact(str(REPORTS_DIR / "metrics.csv"))
-        for p in products:
+        for p in sorted({r["product"] for r in rows}):
             mlflow.log_artifact(str(GRIDS_DIR / f"{p}.jpg"))
     return summary
 

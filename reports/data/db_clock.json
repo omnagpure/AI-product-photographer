@@ -1,0 +1,85 @@
+{
+  "product": "db_clock",
+  "class_noun": "clock",
+  "identifier": "sks clock",
+  "timestamp_utc": "2026-12-19T13:07:00+00:00",
+  "settings": {
+    "size": 1024,
+    "blur_threshold": 10.0,
+    "blur_relative": 0.5,
+    "blur_check_size": 512,
+    "dedupe_max_distance": 10,
+    "num_holdout": 0,
+    "seed": 42,
+    "min_train_images": 4,
+    "crop_mode": "center"
+  },
+  "preprocess": {
+    "raw_count": 6,
+    "blurry": {},
+    "blur_cutoff": 52.9,
+    "duplicates": [],
+    "train": [
+      "db_clock_00.png",
+      "db_clock_01.png",
+      "db_clock_02.png",
+      "db_clock_03.png",
+      "db_clock_04.png",
+      "db_clock_05.png"
+    ],
+    "holdout": [],
+    "sharpness": {
+      "db_clock_00.jpg": 66.6,
+      "db_clock_01.jpg": 146.2,
+      "db_clock_02.jpg": 81.5,
+      "db_clock_03.jpg": 119.1,
+      "db_clock_04.jpg": 368.5,
+      "db_clock_05.jpg": 92.5
+    }
+  },
+  "cutout_mask_coverage": {
+    "db_clock_00.png": 0.085,
+    "db_clock_01.png": 0.093,
+    "db_clock_02.png": 0.206,
+    "db_clock_03.png": 0.325,
+    "db_clock_04.png": 0.379,
+    "db_clock_05.png": 0.126
+  },
+  "bg_model": "u2net",
+  "captions": {
+    "db_clock_00.png": {
+      "raw": "a person holding a yellow clock in their hand",
+      "caption": "a photo of sks clock"
+    },
+    "db_clock_01.png": {
+      "raw": "a person holding an alarm clock in their hand",
+      "caption": "a photo of sks clock"
+    },
+    "db_clock_02.png": {
+      "raw": "a yellow alarm clock sitting on top of a bed",
+      "caption": "a photo of sks clock"
+    },
+    "db_clock_03.png": {
+      "raw": "a yellow alarm clock sitting on top of a white sheet",
+      "caption": "a photo of sks clock"
+    },
+    "db_clock_04.png": {
+      "raw": "a yellow alarm clock sitting on top of a blanket",
+      "caption": "a photo of sks clock"
+    },
+    "db_clock_05.png": {
+      "raw": "a yellow alarm clock sitting on top of a white sheet",
+      "caption": "a photo of sks clock"
+    }
+  },
+  "caption_scene_override": "",
+  "caption_model": "Salesforce/blip-image-captioning-base",
+  "caption_problems": [],
+  "checks": {
+    "train_images": 6,
+    "holdout_images": 0,
+    "enough_train_images": true,
+    "all_captioned": true,
+    "has_cutouts": true
+  }
+}

@@ -8,8 +8,8 @@ real-pixel paste-back.
 [![CI](https://github.com/omnagpure/AI-product-photographer/actions/workflows/ci.yml/badge.svg)](https://github.com/omnagpure/AI-product-photographer/actions/workflows/ci.yml)
 <!-- After deployment add: [![Demo](https://img.shields.io/badge/🤗-Demo-yellow)](https://huggingface.co/spaces/<user>/ai-product-photographer) and LoRA links -->
 
-> **Status:** all code is written and tested on CPU (119 tests). GPU runs (training, generation,
-> evaluation) are done on Colab; see [`docs/RUNBOOK.md`](docs/RUNBOOK.md). Results below appear
+> **Status:** all code is written and tested on CPU (130 tests). GPU runs (training, generation,
+> evaluation) are done on Colab; see [`docs/RUNBOOK.md`](docs/RUNBOOK.md) and [`docs/YOUR_TODO.md`](docs/YOUR_TODO.md). Results below appear
 > only after those runs, copied from [`reports/results.md`](reports/results.md).
 
 ## The problem
@@ -41,11 +41,13 @@ product photos ─► pad/crop 1024² ─► blur + duplicate filter ─► hold
 chosen to test different difficulties: a ceramic vase (simple shape), a wall clock with text and
 numerals, a glass terrarium (transparent/reflective) and a striped pillow (fabric texture). See
 [`data/DATA_CARD.md`](data/DATA_CARD.md).
+For comparison with published work, 3 subjects from Google's **DreamBooth benchmark** (can, alarm
+clock, clay teapot) are scored with the paper's prompts and protocol in a separate table.
 
 ## Results
 
 _Filled from [`reports/results.md`](reports/results.md) after the Colab runs: DINO, CLIP-I,
-CLIP-T, diversity and seconds per image for the baseline and approaches A/B/C, the A/B/C
+CLIP-T, diversity, text legibility (OCR) and seconds per image for the baseline and approaches A/B/C, the A/B/C
 grids and the failure analysis._
 
 ## How to run
@@ -64,7 +66,7 @@ make evaluate                  # metrics, grids, reports/results.md
 make api                       # FastAPI on :8000 (GPU)
 make demo                      # Gradio (gallery on CPU, live on GPU)
 make deploy HF_USER=<you>      # gallery Space on Hugging Face
-make test                      # 119 CPU tests
+make test                      # 130 CPU tests
 ```
 
 **Docker (GPU machine):**
@@ -102,7 +104,7 @@ scenes, video.
 ## Tech stack
 
 PyTorch · Hugging Face diffusers / transformers / peft / accelerate · SDXL · DreamBooth · LoRA ·
-ControlNet · rembg (U²-Net) · BLIP · CLIP · DINOv2 · MLflow · FastAPI ·
+ControlNet · rembg (U²-Net) · BLIP · CLIP · DINOv2 · RapidOCR · MLflow · FastAPI ·
 Gradio · Docker · pytest · ruff · black · pre-commit · GitHub Actions · Hugging Face Hub/Spaces
 
-Docs: [notes per phase](docs/NOTES.md) · [licences](docs/LICENSES.md) · [runbook](docs/RUNBOOK.md)
+Docs: **[your to-do list](docs/YOUR_TODO.md)** · [notes per phase](docs/NOTES.md) · [licences](docs/LICENSES.md) · [runbook](docs/RUNBOOK.md)

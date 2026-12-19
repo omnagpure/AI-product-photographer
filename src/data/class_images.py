@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--num", type=int, default=TrainingSettings().num_class_images)
     args = ap.parse_args(argv)
 
-    class_noun = load_products()[args.product]["class_noun"]
+    class_noun = load_products(include_benchmark=True)[args.product]["class_noun"]
     stats = generate_class_images(load_sdxl_pipeline(), class_noun, CLASS_IMAGES_DIR, args.num)
     out = REPORTS_DIR / "data" / f"class_images_{class_noun}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
