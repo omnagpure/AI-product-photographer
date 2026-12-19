@@ -101,4 +101,13 @@ a single measurement, not an average. Image saved on Drive (not in git).
   only class-image generation needs the GPU.
 - **rembg pinned to 2.0.93**: 2.0.94 requires numpy ≥ 2.5.5, which conflicts with Colab's numba.
 
-**Measured numbers**: _from `reports/data/*.json` once real photos are prepared — none yet._
+**Real-model check on the laptop (CPU, one synthetic drawn test image, 2026-12-19)**
+
+- rembg U²-Net: model load 15.1 s, 0.7 s per 1024² image; mask coverage 0.094 vs ≈0.093
+  expected from the drawn shape → accurate cut-out, edges clean.
+- BLIP base: load 141.9 s (first download), 3.5 s per image. Caption was **wrong**:
+  "a red fire exor on a white background" (garbled object, wrong scene). The rewrite still gave a
+  valid `a photo of sks bottle ...` caption, but the scene words were wrong → this is why every
+  caption is checked and fixed by hand before training.
+
+**Measured numbers on real photos**: _from `reports/data/*.json` once photos are prepared — none yet._
