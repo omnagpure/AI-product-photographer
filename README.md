@@ -16,7 +16,7 @@ pre-commit install
 make test        # or: python -m pytest -m "not gpu" -q
 ```
 
-**GPU (Google Colab, T4):** open `notebooks/00_setup_colab.ipynb`, set `REPO_URL`, add your
+**GPU (Google Colab, T4):** open `notebooks/00_setup_colab.ipynb`, add your
 Hugging Face token as the Colab secret `HF_TOKEN`, and run all cells. It generates one SDXL image
 and saves the measured load time, seconds per image and peak GPU memory.
 
