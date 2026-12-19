@@ -149,10 +149,9 @@ def train_product(
         CLASS_IMAGES_DIR / info["class_noun"], t, max_steps,
     )  # fmt: skip
 
-    import mlflow
+    from src.config import setup_mlflow
 
-    mlflow.set_tracking_uri(f"file:{OUTPUT_DIR / 'mlruns'}")
-    mlflow.set_experiment("dreambooth-lora")
+    mlflow = setup_mlflow("dreambooth-lora")
     with mlflow.start_run(run_name=run_name):
         mlflow.log_params({**{k: v for k, v in vars(t).items() if k != "extra"},
                            "product": product, "max_train_steps": max_steps,

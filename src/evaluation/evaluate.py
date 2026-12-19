@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from src.config import GENERATED_DIR, GRIDS_DIR, OUTPUT_DIR, REPORTS_DIR, product_dirs
+from src.config import GENERATED_DIR, GRIDS_DIR, REPORTS_DIR, product_dirs
 
 METRICS = ("dino", "clip_i", "clip_t", "diversity", "text_legibility", "seconds_per_image")
 APPROACH_NAMES = {
@@ -289,10 +289,9 @@ def evaluate(models=None, ocr=None) -> dict:
         results_markdown(summary, products, human), encoding="utf-8"
     )
 
-    import mlflow
+    from src.config import setup_mlflow
 
-    mlflow.set_tracking_uri(f"file:{OUTPUT_DIR / 'mlruns'}")
-    mlflow.set_experiment("evaluation")
+    mlflow = setup_mlflow("evaluation")
     with mlflow.start_run(run_name="evaluate"):
         for a, ms in summary["per_approach"].items():
             mlflow.log_metrics({f"{a}_{k}": v for k, v in ms.items() if v is not None})

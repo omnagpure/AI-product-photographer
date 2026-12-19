@@ -180,3 +180,19 @@ def seed_everything(seed: int = DEFAULT_SEED) -> None:
             torch.cuda.manual_seed_all(seed)
     except ImportError:
         pass
+
+
+def setup_mlflow(experiment: str):
+    """Point MLflow at OUTPUT_DIR/mlruns (on Google Drive in Colab) and select an experiment.
+
+    MLflow >= 3.x refuses the folder ("file:") store unless MLFLOW_ALLOW_FILE_STORE=true: it
+    still works but gets no new features. We keep it on purpose: the recommended SQLite
+    database can hit "database is locked" errors on Google Drive's network filesystem, and a
+    plain folder survives Colab disconnects. Used by training and evaluation.
+    """
+    os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
+    import mlflow
+
+    mlflow.set_tracking_uri(f"file:{OUTPUT_DIR / 'mlruns'}")
+    mlflow.set_experiment(experiment)
+    return mlflow

@@ -344,3 +344,13 @@ different seeds differ, watermark detected on a real generation. Run in notebook
 - Pre-commit hook installed locally (ruff, black, large-file and private-key checks run on
   every commit).
 - Tests: 130 CPU tests + 3 GPU tests.
+
+### Colab fixes during the first training run
+
+- Colab does not show output from child processes, so a failed training run only showed
+  `CalledProcessError`. Notebooks now run commands through `src/utils/shell.run_live`, which
+  streams the output and repeats the last 40 lines on failure.
+- MLflow 3.18 refuses the folder store (`file:…/mlruns`) unless `MLFLOW_ALLOW_FILE_STORE=true`.
+  Kept the folder store on purpose (a SQLite database on Google Drive's network filesystem can
+  hit "database is locked"); one helper, `src.config.setup_mlflow`, sets it for training,
+  evaluation and the notebook. Checked locally with the real MLflow 3.18.2.
