@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw
 
 from src.config import GENERATED_DIR, GRIDS_DIR, OUTPUT_DIR, REPORTS_DIR, product_dirs
 
-METRICS = ("dino", "clip_i", "clip_t", "lpips_diversity", "seconds_per_image")
+METRICS = ("dino", "clip_i", "clip_t", "diversity", "seconds_per_image")
 APPROACH_NAMES = {
     "baseline": "Baseline (SDXL, text only)",
     "A": "A: DreamBooth LoRA",
@@ -83,14 +83,14 @@ def results_markdown(summary: dict, products: list[str], human: dict | None = No
         "",
         "## All products",
         "",
-        "| Approach | DINO ↑ | CLIP-I ↑ | CLIP-T ↑ | LPIPS diversity ↑ | Seconds / image ↓ |",
+        "| Approach | DINO ↑ | CLIP-I ↑ | CLIP-T ↑ | Diversity ↑ | Seconds / image ↓ |",
         "|---|---|---|---|---|---|",
     ]
     for a in order:
         m = summary["per_approach"][a]
         lines.append(
             f"| {APPROACH_NAMES[a]} | {fmt(m['dino'])} | {fmt(m['clip_i'])} | {fmt(m['clip_t'])} "
-            f"| {fmt(m['lpips_diversity'])} | {fmt(m['seconds_per_image'])} |"
+            f"| {fmt(m['diversity'])} | {fmt(m['seconds_per_image'])} |"
         )
     lines += ["", "## DINO per product", "", "| Approach | " + " | ".join(products) + " |"]
     lines.append("|---" * (len(products) + 1) + "|")
@@ -175,7 +175,7 @@ def evaluate(models=None) -> dict:
             {"dino": models.dino, "clip_i": models.clip_image},
             models.clip_text,
             models.clip_image,
-            models.lpips,
+            models.dino,
         )
         m["seconds_per_image"] = float(np.mean([r["seconds_per_image"] for r in recs]))
         rows.append(

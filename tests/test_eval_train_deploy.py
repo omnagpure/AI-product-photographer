@@ -34,6 +34,23 @@ def test_mean_pairwise_distance_zero_for_copies():
     assert math.isnan(m.mean_pairwise_distance([1], lambda x, y: 0))
 
 
+def test_as_features_handles_both_transformers_apis():
+    from types import SimpleNamespace
+
+    import torch
+
+    t = torch.ones(1, 4)
+    assert m._as_features(t) is t  # transformers < 5: a tensor
+    assert m._as_features(SimpleNamespace(pooler_output=t)) is t  # 5.x: output object
+
+
+def test_diversity_zero_for_copies_and_positive_for_different():
+    e = np.array([[1.0, 0.0], [1.0, 0.0]])
+    assert m.diversity(e) == pytest.approx(0.0, abs=1e-9)
+    assert m.diversity(np.array([[1.0, 0.0], [0.0, 1.0]])) == pytest.approx(1.0)
+    assert math.isnan(m.diversity(e[:1]))
+
+
 def test_clip_t_prompt_drops_identifier():
     assert m.clip_t_prompt("photo of sks vase on a table") == "photo of vase on a table"
 
@@ -50,10 +67,10 @@ def test_score_group_with_fake_embedders():
         {"dino": emb, "clip_i": emb},
         lambda t: np.array([[250.0, 10, 10]]),
         emb,
-        lambda a, b: 0.0,
+        emb,
     )
     assert out["dino"] == pytest.approx(1.0) and out["clip_t"] == pytest.approx(1.0)
-    assert out["lpips_diversity"] == 0.0
+    assert out["diversity"] == pytest.approx(0.0, abs=1e-9)  # identical images = no diversity
 
 
 # --- evaluation report ------------------------------------------------------------
@@ -65,7 +82,7 @@ ROWS = [
         "dino": 0.5,
         "clip_i": 0.8,
         "clip_t": 0.3,
-        "lpips_diversity": 0.4,
+        "diversity": 0.4,
         "seconds_per_image": 30.0,
     },
     {
@@ -75,7 +92,7 @@ ROWS = [
         "dino": 0.7,
         "clip_i": 0.9,
         "clip_t": 0.28,
-        "lpips_diversity": 0.3,
+        "diversity": 0.3,
         "seconds_per_image": 40.0,
     },
 ]

@@ -15,7 +15,6 @@ Licences were read from the Hugging Face model metadata on the date shown.
 | `diffusers/controlnet-canny-sdxl-1.0` | Approach C layout control | OpenRAIL++ | No | 2026-12-19 | Same licence family as SDXL. |
 | `openai/clip-vit-base-patch32` | CLIP-I / CLIP-T metrics | MIT (github.com/openai/CLIP; HF card has no licence tag) | No | 2026-12-19 | |
 | `facebook/dinov2-small` | DINO fidelity metric | Apache-2.0 | No | 2026-12-19 | |
-| LPIPS (AlexNet, via torchmetrics) | Diversity metric | BSD-2-Clause (LPIPS) / torchvision weights | No | 2026-12-19 | |
 | diffusers `train_dreambooth_lora_sdxl.py` (tag v0.43.0) | LoRA training script | Apache-2.0 | — | 2026-12-19 | Downloaded at run time, not vendored. |
 
 ## Libraries with model code

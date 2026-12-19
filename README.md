@@ -8,7 +8,7 @@ real-pixel paste-back.
 [![CI](https://github.com/omnagpure/AI-product-photographer/actions/workflows/ci.yml/badge.svg)](https://github.com/omnagpure/AI-product-photographer/actions/workflows/ci.yml)
 <!-- After deployment add: [![Demo](https://img.shields.io/badge/🤗-Demo-yellow)](https://huggingface.co/spaces/<user>/ai-product-photographer) and LoRA links -->
 
-> **Status:** all code is written and tested on CPU (117 tests). GPU runs (training, generation,
+> **Status:** all code is written and tested on CPU (119 tests). GPU runs (training, generation,
 > evaluation) are done on Colab; see [`docs/RUNBOOK.md`](docs/RUNBOOK.md). Results below appear
 > only after those runs, copied from [`reports/results.md`](reports/results.md).
 
@@ -45,7 +45,7 @@ numerals, a glass terrarium (transparent/reflective) and a striped pillow (fabri
 ## Results
 
 _Filled from [`reports/results.md`](reports/results.md) after the Colab runs: DINO, CLIP-I,
-CLIP-T, LPIPS diversity and seconds per image for the baseline and approaches A/B/C, the A/B/C
+CLIP-T, diversity and seconds per image for the baseline and approaches A/B/C, the A/B/C
 grids and the failure analysis._
 
 ## How to run
@@ -64,7 +64,7 @@ make evaluate                  # metrics, grids, reports/results.md
 make api                       # FastAPI on :8000 (GPU)
 make demo                      # Gradio (gallery on CPU, live on GPU)
 make deploy HF_USER=<you>      # gallery Space on Hugging Face
-make test                      # 117 CPU tests
+make test                      # 119 CPU tests
 ```
 
 **Docker (GPU machine):**
@@ -102,7 +102,7 @@ scenes, video.
 ## Tech stack
 
 PyTorch · Hugging Face diffusers / transformers / peft / accelerate · SDXL · DreamBooth · LoRA ·
-ControlNet · rembg (U²-Net) · BLIP · CLIP · DINOv2 · LPIPS (torchmetrics) · MLflow · FastAPI ·
+ControlNet · rembg (U²-Net) · BLIP · CLIP · DINOv2 · MLflow · FastAPI ·
 Gradio · Docker · pytest · ruff · black · pre-commit · GitHub Actions · Hugging Face Hub/Spaces
 
 Docs: [notes per phase](docs/NOTES.md) · [licences](docs/LICENSES.md) · [runbook](docs/RUNBOOK.md)

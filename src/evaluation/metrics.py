@@ -9,8 +9,10 @@
 - CLIP-T: cosine similarity between the image and the prompt text (did it make the
   scene that was asked for?). The identifier is replaced by the class noun
   ("sks vase" -> "vase"), because CLIP has no idea what "sks" means.
-- LPIPS diversity: mean perceptual distance between images of the same prompt
-  (different seeds). Near 0 = copies = overfitting.
+- Diversity: mean (1 - DINO cosine similarity) between images of the same prompt
+  (different seeds). Near 0 = copies = overfitting. (The roadmap named LPIPS; the
+  torchmetrics LPIPS weights are an old pickle format that PyTorch >= 2.6 refuses to
+  load safely, so the same idea is measured in DINO feature space instead.)
 
 Embedders are injected, so the maths is tested on CPU with fakes.
 """
@@ -47,22 +49,37 @@ def mean_pairwise_distance(items: Sequence, distance: Callable) -> float:
     return float(np.mean([distance(items[i], items[j]) for i, j in pairs]))
 
 
+def diversity(emb: np.ndarray) -> float:
+    """Mean pairwise (1 - cosine similarity) between the images of one prompt."""
+    n = len(emb)
+    if n < 2:
+        return float("nan")
+    sim = cosine_matrix(emb, emb)
+    return float(np.mean([1 - sim[i, j] for i, j in combinations(range(n), 2)]))
+
+
 def clip_t_prompt(prompt: str, token: str = "sks") -> str:
     return prompt.replace(f"{token} ", "")
+
+
+def _as_features(out):
+    """transformers < 5 returns a tensor from get_*_features; 5.x returns an output
+    object whose `pooler_output` is the projected embedding (512-d for ViT-B/32)."""
+    return out if hasattr(out, "float") else out.pooler_output
 
 
 # ---------------------------------------------------------------------------
 # Real models (GPU or CPU; downloaded on first use)
 # ---------------------------------------------------------------------------
 class Models:
-    """Lazily loaded CLIP, DINOv2 and LPIPS, kept in memory for a whole evaluation."""
+    """Lazily loaded CLIP and DINOv2, kept in memory for a whole evaluation."""
 
     def __init__(self, device: str | None = None):
         import torch
 
         self.torch = torch
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self._clip = self._dino = self._lpips = None
+        self._clip = self._dino = None
 
     def _load_clip(self):
         if self._clip is None:
@@ -81,14 +98,14 @@ class Models:
         with self.torch.no_grad():
             inp = proc(images=[i.convert("RGB") for i in images], return_tensors="pt")
             feats = model.get_image_features(pixel_values=inp["pixel_values"].to(self.device))
-        return feats.float().cpu().numpy()
+        return _as_features(feats).float().cpu().numpy()
 
     def clip_text(self, texts) -> np.ndarray:
         model, proc = self._load_clip()
         with self.torch.no_grad():
             inp = proc(text=list(texts), return_tensors="pt", padding=True, truncation=True)
             feats = model.get_text_features(**{k: v.to(self.device) for k, v in inp.items()})
-        return feats.float().cpu().numpy()
+        return _as_features(feats).float().cpu().numpy()
 
     def dino(self, images) -> np.ndarray:
         if self._dino is None:
@@ -106,20 +123,6 @@ class Models:
             out = model(pixel_values=inp["pixel_values"].to(self.device))
         return out.last_hidden_state[:, 0].float().cpu().numpy()  # CLS token = global feature
 
-    def lpips(self, a, b) -> float:
-        if self._lpips is None:
-            from torchmetrics.image.lpip import LearnedPerceptualImagePatchSimilarity
-
-            self._lpips = LearnedPerceptualImagePatchSimilarity(net_type="alex", normalize=True)
-            self._lpips = self._lpips.to(self.device)
-
-        def t(img):
-            arr = np.asarray(img.convert("RGB").resize((256, 256)), dtype=np.float32) / 255
-            return self.torch.from_numpy(arr).permute(2, 0, 1)[None].to(self.device)
-
-        with self.torch.no_grad():
-            return float(self._lpips(t(a), t(b)))
-
 
 def score_group(
     images: Sequence,
@@ -128,7 +131,7 @@ def score_group(
     image_embedders: dict[str, Embedder],
     text_embed: Callable[[list[str]], np.ndarray],
     clip_image: Embedder,
-    lpips: Callable | None = None,
+    diversity_embed: Embedder | None = None,
 ) -> dict[str, float]:
     """All metrics for the images of one (approach, product, prompt)."""
     out = {}
@@ -137,6 +140,6 @@ def score_group(
     out["clip_t"] = float(
         cosine_matrix(clip_image(images), text_embed([clip_t_prompt(prompt)])).mean()
     )
-    if lpips is not None:
-        out["lpips_diversity"] = mean_pairwise_distance(images, lpips)
+    if diversity_embed is not None:
+        out["diversity"] = diversity(diversity_embed(images))
     return out

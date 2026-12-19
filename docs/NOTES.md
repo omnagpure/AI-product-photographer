@@ -239,11 +239,30 @@ fit in 16 GB). LoRAs are loaded/unloaded per product.
 ## Phase 5 — Evaluation (code ready, GPU run pending)
 
 `src/evaluation/metrics.py` + `evaluate.py`: DINO (DINOv2-small CLS token) and CLIP-I against
-the 3 holdout photos, CLIP-T against the prompt with "sks" removed, LPIPS diversity between
-seeds, seconds per image from the generation manifest. Writes `reports/metrics.csv`,
+the 3 holdout photos, CLIP-T against the prompt with "sks" removed, diversity between seeds,
+seconds per image from the generation manifest. Writes `reports/metrics.csv`,
 `summary.json`, `results.md` (tables generated from the JSON, never typed) and
 `reports/grids/<product>.jpg`; logs to MLflow. `human_eval.py` builds 30 blind, randomised pairs
 and computes win rates from the form answers.
+
+Two problems found by running the real models on CPU (before any GPU run):
+1. transformers 5 changed `CLIPModel.get_image_features` to return an output object instead of
+   a tensor → crash. Fix: use its `pooler_output` (the 512-d projected embedding).
+2. **LPIPS (roadmap) could not be used**: torchmetrics' LPIPS weights are an old pickle file
+   that PyTorch ≥ 2.6 refuses to load safely (`weights_only=True`); Colab has PyTorch 2.14. The
+   only workaround is disabling that safety check. Instead, **diversity = mean (1 − DINO cosine
+   similarity) between the images of one prompt**: same idea (≈0 = copies = overfitting),
+   measured in DINO feature space.
+
+Sanity check with real models (CPU, real ABO photos vs the vase holdout set):
+
+| Images | DINO | CLIP-I |
+|---|---|---|
+| 2 other vase views (same product) | 0.967 | 0.979 |
+| 2 clock views (different product) | 0.028 | 0.567 |
+
+CLIP-I still gives the clock 0.57 ("a decorative object on white" is semantically close);
+DINO falls to ~0. This is why DINO is the main fidelity metric.
 
 Why both DINO and CLIP-I: CLIP is trained to match images to text, so it rewards "any teal vase";
 DINO is self-supervised to separate individual images, so it drops when the pattern or shape
@@ -278,6 +297,6 @@ changes. DINO is the main fidelity metric (as in the DreamBooth paper).
 plus a real holdout photo and results.md) and uploads it with the Gradio app to a **free CPU
 Hugging Face Space**. Live generation: Colab with a temporary public Gradio link.
 
-Tests: 117 CPU tests (was 60) — compose, watermark, metadata, shadow, prompt filter, API with a
+Tests: 119 CPU tests (was 60) — compose, watermark, metadata, shadow, prompt filter, API with a
 fake service, metrics maths, report generation, human-eval scoring, training arguments, prompt
 library, gallery build.
