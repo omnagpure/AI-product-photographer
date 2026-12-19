@@ -37,9 +37,7 @@ def test_mean_pairwise_distance_zero_for_copies():
 def test_as_features_handles_both_transformers_apis():
     from types import SimpleNamespace
 
-    import torch
-
-    t = torch.ones(1, 4)
+    t = SimpleNamespace(float=lambda: "tensor")  # stands in for a torch tensor (CI has no torch)
     assert m._as_features(t) is t  # transformers < 5: a tensor
     assert m._as_features(SimpleNamespace(pooler_output=t)) is t  # 5.x: output object
 
